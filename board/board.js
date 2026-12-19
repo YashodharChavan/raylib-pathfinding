@@ -111,7 +111,7 @@ const createButtons = (board) => {
             width: buttonWidth,
             height: buttonHeight,
             text: MODES.RESTART,
-            action: function (x, y) {
+            action: function () {
                 start.x = -1;
                 start.y = -1;
                 end.x = -1;

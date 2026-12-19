@@ -33,7 +33,7 @@ const draw = function (board) {
 };
 
 const update = function (board) {
-    board.update(board);
+    board.update();
 };
 
 const tearDown = function () {
