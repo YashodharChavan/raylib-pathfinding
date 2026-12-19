@@ -12,8 +12,8 @@ const areEqual = (object1, object2) => {
     return object1.x === object2.x && object1.y === object2.y;
 };
 
-const calcScreenDimensions = (board) => {
-    const { width, height, cellSize, padding } = board;
+const calcScreenDimensions = (config) => {
+    const { width, height, cellSize, padding } = config;
 
     return {
         width: width * (cellSize + 1) + 2 * padding,

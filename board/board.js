@@ -1,6 +1,6 @@
 const r = require("raylib");
-const { AStar } = require("./core/astar");
-const { createMap, areEqual, isEmpty } = require("./core/utils");
+const { AStar } = require("../core/astar");
+const { createMap, areEqual, isEmpty } = require("../core/utils");
 
 const WALL = 0;
 const EMPTY = 1;
@@ -50,7 +50,7 @@ const drawPoint = (point, board, color) => {
 
 const clearBoardExceptWalls = (map) => {
     for (let y = 0; y < map.length; y++) {
-        for (let x = 0; x < map.length; x++) {
+        for (let x = 0; x < map[y].length; x++) {
             if (map[y][x] === WALL) continue;
             map[y][x] = EMPTY;
         }
@@ -189,12 +189,13 @@ const handleBoardClick = (board) => {
     buttons[MODES.CURRENT_MODE].action(x, y);
     AStar(board);
 };
-const create = function () {
+
+const create = function ({ width, height, cellSize, padding }) {
     const board = {
-        height: 20,
-        width: 20,
-        cellSize: 20,
-        padding: 10,
+        width,
+        height,
+        cellSize,
+        padding,
         palette: {
             0: r.BLACK,
             1: r.WHITE,
@@ -217,21 +218,14 @@ const create = function () {
 
     return {
         ...board,
-
-        draw: function (board) {
-            r.BeginDrawing();
-            r.ClearBackground(r.GRAY);
-
-            drawBoard(board);
-            drawButtons(board.buttons);
-            drawCurrentMode(board);
-
-            r.EndDrawing();
+        draw: function () {
+            drawBoard(this);
+            drawButtons(this.buttons);
+            drawCurrentMode(this);
         },
-
-        update: function (board) {
-            handleOptionSelection(board);
-            handleBoardClick(board);
+        update: function () {
+            handleOptionSelection(this);
+            handleBoardClick(this);
         },
     };
 };
