@@ -1,5 +1,11 @@
 const r = require("raylib");
-const { createMap, AStar } = require("./astar");
+const { AStar } = require("./core/astar");
+const {
+    createMap,
+    areEqual,
+    calcScreenDimensions,
+    isEmpty,
+} = require("./core/utils");
 
 const WALL = 0;
 const EMPTY = 1;
@@ -12,47 +18,38 @@ const MODES = {
     RESTART: "RESTART",
 };
 
-const getScreen = (grid) => {
-    const { width, height, cellSize, padding } = grid;
-
-    return {
-        width: width * (cellSize + 1) + 2 * padding,
-        height: height * (cellSize + 4) + padding,
-    };
-};
-
 const setup = function () {
-    const world = {
-        board: {
-            height: 20,
-            width: 20,
-            cellSize: 20,
-            padding: 10,
-            palette: {
-                0: r.BLACK,
-                1: r.WHITE,
-                2: r.GREEN,
-                3: r.RED,
-                4: r.PURPLE,
-            },
-
-            start: { x: -1, y: -1 },
-            end: { x: -1, y: -1 },
-
-            map: null,
-            buttons: null,
+    const board = {
+        height: 20,
+        width: 20,
+        cellSize: 20,
+        padding: 10,
+        palette: {
+            0: r.BLACK,
+            1: r.WHITE,
+            2: r.GREEN,
+            3: r.RED,
+            4: r.PURPLE,
+            START: r.DARKGREEN,
+            END: r.GOLD,
         },
+
+        start: { x: -1, y: -1 },
+        end: { x: -1, y: -1 },
+
+        map: null,
+        buttons: null,
     };
 
-    world.screen = getScreen(world.board);
-    world.board.map = createMap(world.board);
-    world.board.buttons = createButtons(world.board);
+    const screen = calcScreenDimensions(board);
+    board.map = createMap(board);
+    board.buttons = createButtons(board);
 
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(world.screen.width, world.screen.height, "A* Pathfinding");
+    r.InitWindow(screen.width, screen.height, "A* Pathfinding");
     r.SetTargetFPS(60);
 
-    return world;
+    return board;
 };
 
 const isRunning = function () {
@@ -61,9 +58,7 @@ const isRunning = function () {
 
 const drawPoint = (point, board, color) => {
     if (isEmpty(point) || point.x < 0 || point.y < 0) return;
-
     const { cellSize, padding } = board;
-
     const size = {
         x: cellSize,
         y: cellSize,
@@ -167,8 +162,18 @@ const drawBoard = (board) => {
         }
     }
 
-    drawPoint(start, board, r.DARKGREEN);
-    drawPoint(end, board, r.ORANGE);
+    drawPoint(start, board, palette.START);
+    drawPoint(end, board, palette.END);
+};
+
+const drawCurrentMode = (board) => {
+    const { padding, height, cellSize } = board;
+    const text = `CURRENT MODE: ${MODES.CURRENT_MODE}`;
+    const fontSize = 18;
+    const textX = padding;
+    const textY = height * (cellSize + 4) + padding;
+
+    r.DrawText(text, textX, textY, fontSize, r.WHITE);
 };
 
 const drawButtons = (buttons) => {
@@ -186,23 +191,20 @@ const drawButtons = (buttons) => {
         const textX = button.x + (button.width - dimensions.x) / 2;
         const textY = button.y + (button.height - dimensions.y) / 2;
 
-        r.DrawRectangleRec(button, r.RED);
+        r.DrawRectangleRec(button, r.BLUE);
         r.DrawText(text, textX, textY, fontSize, r.WHITE);
     });
 };
 
-const draw = function (world) {
+const draw = function (board) {
     r.BeginDrawing();
-    r.ClearBackground(r.BLUE);
+    r.ClearBackground(r.GRAY);
 
-    drawBoard(world.board);
-    drawButtons(world.board.buttons);
+    drawBoard(board);
+    drawButtons(board.buttons);
+    drawCurrentMode(board);
 
     r.EndDrawing();
-};
-
-const isEmpty = (object) => {
-    return Object.keys(object).length === 0;
 };
 
 const handleOptionSelection = (board) => {
@@ -226,10 +228,6 @@ const handleOptionSelection = (board) => {
     MODES.CURRENT_MODE = selectedButton.text;
 };
 
-const areEqual = (object1, object2) => {
-    return object1.x === object2.x && object1.y === object2.y;
-};
-
 const handleBoardClick = (board) => {
     const { cellSize, padding, width, buttons } = board;
 
@@ -247,9 +245,7 @@ const handleBoardClick = (board) => {
     AStar(board);
 };
 
-const update = function (world) {
-    const { board } = world;
-
+const update = function (board) {
     handleOptionSelection(board);
     handleBoardClick(board);
 };

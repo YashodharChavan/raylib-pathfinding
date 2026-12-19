@@ -1,5 +1,8 @@
-const create = (width, height) =>
-    Array.from({ length: height }, () => Array.from({ length: width }).fill(1));
+const { areEqual, isInvalid } = require("./utils");
+
+const OPEN = 2;
+const CLOSED = 3;
+const PATH = 4;
 
 const manhattanDistance = (end) => {
     return function (point) {
@@ -7,16 +10,8 @@ const manhattanDistance = (end) => {
     };
 };
 
-const areEqual = (object1, object2) => {
-    return object1.x === object2.x && object1.y === object2.y;
-};
-
 const isPresent = (list, neighbor) => {
     return list.some((item) => item.x === neighbor.x && item.y === neighbor.y);
-};
-
-const isTraverasable = (map, neighbor) => {
-    map[neighbor.y][neighbor.x] !== 0;
 };
 
 const initNeighbors = (width, height) => {
@@ -47,10 +42,6 @@ const initNeighbors = (width, height) => {
     };
 };
 
-const OPEN = 2;
-const CLOSED = 3;
-const PATH = 4;
-
 const AStar = (board) => {
     const { map, start, end, width, height } = board;
     const openList = [];
@@ -58,7 +49,7 @@ const AStar = (board) => {
     const hFn = manhattanDistance(end);
     const findNeighbors = initNeighbors(width, height);
 
-    if (start.x < 0 || end.x < 0) return;
+    if (isInvalid(start) || isInvalid(end)) return;
 
     openList.push({ ...start, f: hFn(start), g: 0 });
 
@@ -114,14 +105,6 @@ const AStar = (board) => {
     return null;
 };
 
-const createMap = (board) => {
-    const { width, height } = board;
-    const map = create(width, height);
-
-    return map;
-};
-
 module.exports = {
-    createMap,
     AStar,
 };
