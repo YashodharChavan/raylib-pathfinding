@@ -4,6 +4,14 @@ const { createMap, AStar } = require("./astar");
 const WALL = 0;
 const EMPTY = 1;
 
+const MODES = {
+    CURRENT_MODE: "START",
+    START: "START",
+    END: "END",
+    WALL: "WALL",
+    RESTART: "RESTART",
+};
+
 const getScreen = (grid) => {
     const { width, height, cellSize, padding } = grid;
 
@@ -28,8 +36,8 @@ const setup = function () {
                 4: r.PURPLE,
             },
 
-            start: { x: 5, y: 5 },
-            end: { x: 13, y: 18 },
+            start: { x: -1, y: -1 },
+            end: { x: -1, y: -1 },
 
             map: null,
             buttons: null,
@@ -52,7 +60,7 @@ const isRunning = function () {
 };
 
 const drawPoint = (point, board, color) => {
-    if (isEmpty(point)) return;
+    if (isEmpty(point) || point.x < 0 || point.y < 0) return;
 
     const { cellSize, padding } = board;
 
@@ -75,55 +83,58 @@ const createButtons = (board) => {
     const baseX = padding;
     const baseY = height * (cellSize + 1) + 2 * padding;
 
-    return [
-        {
+    return {
+        [MODES.START]: {
             x: baseX,
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: "START",
-            action: function (coordinate) {
-                start.x = coordinate.x;
-                start.y = coordinate.y;
+            text: MODES.START,
+            action: function (x, y) {
+                if (map[y][x] !== EMPTY) return;
+                start.x = x;
+                start.y = y;
             },
         },
-        {
+        [MODES.END]: {
             x: 2 * baseX + buttonWidth,
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: "END",
-            action: function (coordinate) {
-                end.x = coordinate.x;
-                end.y = coordinate.y;
+            text: MODES.END,
+            action: function (x, y) {
+                if (map[y][x] !== EMPTY) return;
+                end.x = x;
+                end.y = y;
             },
         },
-        {
+        [MODES.WALL]: {
             x: 3 * baseX + 2 * buttonWidth,
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: "WALL",
-            action: function (coordinate) {
-                map[coordinate.y][coordinate.x] =
-                    map[coordinate.y][coordinate.x] === EMPTY ? WALL : EMPTY;
+            text: MODES.WALL,
+            action: function (x, y) {
+                if (areEqual(start, { x, y }) || areEqual(end, { x, y }))
+                    return;
+                map[y][x] = map[y][x] === EMPTY ? WALL : EMPTY;
             },
         },
-        {
+        [MODES.RESTART]: {
             x: 4 * baseX + 3 * buttonWidth,
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: "RESTART",
-            action: function () {
+            text: MODES.RESTART,
+            action: function (x, y) {
                 start.x = -1;
                 start.y = -1;
                 end.x = -1;
                 end.y = -1;
-                map.forEach((x) => x.fill(0));
+                map.forEach((x) => x.fill(EMPTY));
             },
         },
-    ];
+    };
 };
 
 const drawBoard = (board) => {
@@ -151,7 +162,8 @@ const drawBoard = (board) => {
 const drawButtons = (buttons) => {
     const fontSize = 18;
 
-    buttons.forEach((button) => {
+    Object.keys(buttons).forEach((key) => {
+        const button = buttons[key];
         const text = button.text;
         const dimensions = r.MeasureTextEx(
             r.GetFontDefault(),
@@ -181,8 +193,37 @@ const isEmpty = (object) => {
     return Object.keys(object).length === 0;
 };
 
+const handleOptionSelection = (board) => {
+    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
+
+    const { buttons } = board;
+    const mousePos = r.GetMousePosition();
+
+    const selectedKey = Object.keys(buttons).find((key) =>
+        r.CheckCollisionPointRec(mousePos, buttons[key]),
+    );
+
+    if (!selectedKey) return;
+    const selectedButton = buttons[selectedKey];
+
+    if (selectedButton.text === MODES.RESTART) {
+        selectedButton.action();
+        return;
+    }
+
+    MODES.CURRENT_MODE = selectedButton.text;
+};
+
+const areEqual = (object1, object2) => {
+    return object1.x === object2.x && object1.y === object2.y;
+};
+
 const update = function (world) {
-    const { cellSize, padding, width, height, map, start, end } = world.board;
+    const { cellSize, padding, width, height, map, start, end, buttons } =
+        world.board;
+
+    handleOptionSelection(world.board);
+    
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         const mouseX = r.GetMouseX();
         const mouseY = r.GetMouseY();
@@ -191,29 +232,9 @@ const update = function (world) {
         const x = Math.floor((mouseX - padding) / spacing);
         const y = Math.floor((mouseY - padding) / spacing);
 
-        if (x < 0 || x >= width || y < 0 || y >= height) return;
+        if (x < 0 || x >= width || y < 0 || y >= width) return;
 
-        if (isEmpty(start)) {
-            start.x = x;
-            start.y = y;
-            return;
-        }
-
-        if (isEmpty(end)) {
-            end.x = x;
-            end.y = y;
-            world.board.shouldFindPath = true;
-            return;
-        }
-
-        map[y][x] = map[y][x] ? 0 : 1;
-        world.board.shouldFindPath = true;
-    }
-
-    if (!isEmpty(start) && !isEmpty(end) && world.board.shouldFindPath) {
-        map.map((x) => x.fill(1));
-        AStar(world.board);
-        world.board.shouldFindPath = false;
+        buttons[MODES.CURRENT_MODE].action(x, y);
     }
 };
 
