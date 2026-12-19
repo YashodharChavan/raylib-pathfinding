@@ -58,6 +58,8 @@ const AStar = (board) => {
     const hFn = manhattanDistance(end);
     const findNeighbors = initNeighbors(width, height);
 
+    if (start.x < 0 || end.x < 0) return;
+
     openList.push({ ...start, f: hFn(start), g: 0 });
 
     while (openList.length > 0) {

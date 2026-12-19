@@ -17,7 +17,7 @@ const getScreen = (grid) => {
 
     return {
         width: width * (cellSize + 1) + 2 * padding,
-        height: height * (cellSize + 6) + 2 * padding,
+        height: height * (cellSize + 4) + padding,
     };
 };
 
@@ -75,6 +75,15 @@ const drawPoint = (point, board, color) => {
     r.DrawRectangleV(position, size, color);
 };
 
+const clearBoardExceptWalls = (map) => {
+    for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map.length; x++) {
+            if (map[y][x] === WALL) continue;
+            map[y][x] = EMPTY;
+        }
+    }
+};
+
 const createButtons = (board) => {
     const { padding, start, end, map, height, width, cellSize } = board;
 
@@ -91,7 +100,8 @@ const createButtons = (board) => {
             height: buttonHeight,
             text: MODES.START,
             action: function (x, y) {
-                if (map[y][x] !== EMPTY) return;
+                if (map[y][x] === WALL || areEqual({ x, y }, end)) return;
+                clearBoardExceptWalls(map);
                 start.x = x;
                 start.y = y;
             },
@@ -103,7 +113,8 @@ const createButtons = (board) => {
             height: buttonHeight,
             text: MODES.END,
             action: function (x, y) {
-                if (map[y][x] !== EMPTY) return;
+                if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
+                clearBoardExceptWalls(map);
                 end.x = x;
                 end.y = y;
             },
@@ -117,7 +128,8 @@ const createButtons = (board) => {
             action: function (x, y) {
                 if (areEqual(start, { x, y }) || areEqual(end, { x, y }))
                     return;
-                map[y][x] = map[y][x] === EMPTY ? WALL : EMPTY;
+                clearBoardExceptWalls(map);
+                map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
             },
         },
         [MODES.RESTART]: {
@@ -218,26 +230,28 @@ const areEqual = (object1, object2) => {
     return object1.x === object2.x && object1.y === object2.y;
 };
 
+const handleBoardClick = (board) => {
+    const { cellSize, padding, width, buttons } = board;
+
+    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
+    const mouseX = r.GetMouseX();
+    const mouseY = r.GetMouseY();
+    const spacing = cellSize + 1;
+
+    const x = Math.floor((mouseX - padding) / spacing);
+    const y = Math.floor((mouseY - padding) / spacing);
+
+    if (x < 0 || x >= width || y < 0 || y >= width) return;
+
+    buttons[MODES.CURRENT_MODE].action(x, y);
+    AStar(board);
+};
+
 const update = function (world) {
-    const { cellSize, padding, width, height, map, start, end, buttons } =
-        world.board;
+    const { board } = world;
 
-    handleOptionSelection(world.board);
-
-    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        const mouseX = r.GetMouseX();
-        const mouseY = r.GetMouseY();
-        const spacing = cellSize + 1;
-
-        const x = Math.floor((mouseX - padding) / spacing);
-        const y = Math.floor((mouseY - padding) / spacing);
-
-        if (x < 0 || x >= width || y < 0 || y >= width) return;
-
-        buttons[MODES.CURRENT_MODE].action(x, y);
-    }
-
-    AStar(world.board)
+    handleOptionSelection(board);
+    handleBoardClick(board);
 };
 
 const tearDown = function () {
