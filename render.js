@@ -223,7 +223,7 @@ const update = function (world) {
         world.board;
 
     handleOptionSelection(world.board);
-    
+
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         const mouseX = r.GetMouseX();
         const mouseY = r.GetMouseY();
@@ -236,6 +236,8 @@ const update = function (world) {
 
         buttons[MODES.CURRENT_MODE].action(x, y);
     }
+
+    AStar(world.board)
 };
 
 const tearDown = function () {
