@@ -56,6 +56,8 @@ const COLORS = {
     },
 };
 
+
+
 module.exports = {
     WALL,
     EMPTY,
