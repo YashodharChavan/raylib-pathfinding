@@ -1,3 +1,6 @@
+const WALL = 0;
+const EMPTY = 1;
+
 const createMap = ({ width, height }, initial = 1) =>
     Array.from({ length: height }, () =>
         Array.from({ length: width }).fill(initial),
@@ -28,6 +31,19 @@ const isOutOfBounds = (width, height, point) => {
     return point.x < 0 || point.x >= width || point.y < 0 || point.y >= height;
 };
 
+const clearBoardExceptWalls = (map) => {
+    for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+            if (map[y][x] === WALL) continue;
+            map[y][x] = EMPTY;
+        }
+    }
+};
+
+const isPresent = (list, neighbor) => {
+    return list.some((item) => item.x === neighbor.x && item.y === neighbor.y);
+};
+
 module.exports = {
     createMap,
     areEqual,
@@ -35,4 +51,6 @@ module.exports = {
     isEmpty,
     isInvalid,
     isOutOfBounds,
+    clearBoardExceptWalls,
+    isPresent,
 };

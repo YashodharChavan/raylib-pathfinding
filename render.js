@@ -3,14 +3,8 @@ const { calcScreenDimensions } = require("./core/utils");
 const { create } = require("./board/board");
 
 const setup = function () {
-    const config = {
-        height: 20,
-        width: 20,
-        cellSize: 20,
-        padding: 10,
-    };
-    const board = create(config);
-    const screen = calcScreenDimensions(config);
+    const board = create();
+    const screen = calcScreenDimensions(board);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screen.width, screen.height, "A* Pathfinding");
@@ -24,12 +18,7 @@ const isRunning = function () {
 };
 
 const draw = function (board) {
-    r.BeginDrawing();
-    r.ClearBackground(r.GRAY);
-
     board.draw();
-
-    r.EndDrawing();
 };
 
 const update = function (board) {

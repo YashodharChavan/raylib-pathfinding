@@ -1,54 +1,20 @@
 const r = require("raylib");
-const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 const {
     createMap,
     areEqual,
     isEmpty,
     isOutOfBounds,
+    clearBoardExceptWalls,
 } = require("../core/utils");
 
-const WALL = 0;
-const EMPTY = 1;
-
-const BUTTON_TYPES = {
-    OPTION: "OPTION",
-    ALGORITHM: "ALGORITHM",
-};
-
-const BUTTON_MODES = {
-    [BUTTON_TYPES.OPTION]: {
-        CURRENT: "START",
-        START: "START",
-        END: "END",
-        WALL: "WALL",
-        RESTART: "RESTART",
-    },
-    [BUTTON_TYPES.ALGORITHM]: {
-        CURRENT: "NONE",
-        A_STAR: "A_STAR",
-        DFS: "DFS",
-        BFS: "BFS",
-        DIJKSTRAS: "DIJKSTRAS",
-    },
-};
-
-const ALGORITHMS = {
-    [BUTTON_MODES.ALGORITHM.A_STAR]: AStar,
-    [BUTTON_MODES.ALGORITHM.DFS]: DFS,
-    [BUTTON_MODES.ALGORITHM.BFS]: BFS,
-    [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: Dijkstras,
-};
-
-const COLORS = {
-    [BUTTON_TYPES.ALGORITHM]: {
-        CURRENT: r.RED,
-        OTHER: r.GREEN,
-    },
-    [BUTTON_TYPES.OPTION]: {
-        CURRENT: r.ORANGE,
-        OTHER: r.BLUE,
-    },
-};
+const {
+    WALL,
+    EMPTY,
+    BUTTON_TYPES,
+    BUTTON_MODES,
+    ALGORITHMS,
+    COLORS,
+} = require("../core/constants");
 
 const handleOptionSelection = (board) => {
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
@@ -88,15 +54,6 @@ const drawPoint = (point, board, color) => {
     r.DrawRectangleV(position, size, color);
 };
 
-const clearBoardExceptWalls = (map) => {
-    for (let y = 0; y < map.length; y++) {
-        for (let x = 0; x < map[y].length; x++) {
-            if (map[y][x] === WALL) continue;
-            map[y][x] = EMPTY;
-        }
-    }
-};
-
 const createButtons = (board) => {
     const { padding, start, end, map, height, width, cellSize } = board;
 
@@ -105,118 +62,60 @@ const createButtons = (board) => {
     const baseX = padding;
     const baseY = height * (cellSize + 1) + 2 * padding;
 
-    return {
-        [BUTTON_MODES.OPTION.START]: {
-            x: baseX,
-            y: baseY,
+    const buttons = {};
+
+    const createButton = (name, type, row, col, action) => {
+        buttons[name] = {
+            x: baseX + col * (buttonWidth + padding),
+            y: baseY + row * (buttonHeight + padding),
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES.OPTION.START,
-            type: BUTTON_TYPES.OPTION,
-            action: function (x, y) {
-                if (map[y][x] === WALL || areEqual({ x, y }, end)) return;
-                clearBoardExceptWalls(map);
-                start.x = x;
-                start.y = y;
-            },
+            text: name,
+            type,
+            action,
+        };
+    };
+
+    const OPTION_ACTIONS = {
+        [BUTTON_MODES.OPTION.START]: function (x, y) {
+            if (map[y][x] === WALL || areEqual({ x, y }, end)) return;
+            clearBoardExceptWalls(map);
+            start.x = x;
+            start.y = y;
         },
-        [BUTTON_MODES.OPTION.END]: {
-            x: 2 * baseX + buttonWidth,
-            y: baseY,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.OPTION.END,
-            type: BUTTON_TYPES.OPTION,
-            action: function (x, y) {
-                if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
-                clearBoardExceptWalls(map);
-                end.x = x;
-                end.y = y;
-            },
+        [BUTTON_MODES.OPTION.END]: function (x, y) {
+            if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
+            clearBoardExceptWalls(map);
+            end.x = x;
+            end.y = y;
         },
-        [BUTTON_MODES.OPTION.WALL]: {
-            x: 3 * baseX + 2 * buttonWidth,
-            y: baseY,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.OPTION.WALL,
-            type: BUTTON_TYPES.OPTION,
-            action: function (x, y) {
-                if (areEqual(start, { x, y }) || areEqual(end, { x, y }))
-                    return;
-                clearBoardExceptWalls(map);
-                map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
-            },
+        [BUTTON_MODES.OPTION.WALL]: function (x, y) {
+            if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
+            clearBoardExceptWalls(map);
+            map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
         },
-        [BUTTON_MODES.OPTION.RESTART]: {
-            x: 4 * baseX + 3 * buttonWidth,
-            y: baseY,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.OPTION.RESTART,
-            type: BUTTON_TYPES.OPTION,
-            action: function () {
-                start.x = -1;
-                start.y = -1;
-                end.x = -1;
-                end.y = -1;
-                map.forEach((x) => x.fill(EMPTY));
-            },
-        },
-        [BUTTON_MODES.ALGORITHM.DFS]: {
-            x: baseX,
-            y: baseY + buttonHeight + padding,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.ALGORITHM.DFS,
-            type: BUTTON_TYPES.ALGORITHM,
-            action: function () {
-                BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.DFS;
-                clearBoardExceptWalls(map);
-                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
-            },
-        },
-        [BUTTON_MODES.ALGORITHM.A_STAR]: {
-            x: 2 * baseX + buttonWidth,
-            y: baseY + buttonHeight + padding,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.ALGORITHM.A_STAR,
-            type: BUTTON_TYPES.ALGORITHM,
-            action: function () {
-                BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.A_STAR;
-                clearBoardExceptWalls(map);
-                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
-            },
-        },
-        [BUTTON_MODES.ALGORITHM.BFS]: {
-            x: 2 * baseX + 2 * buttonWidth + padding,
-            y: baseY + buttonHeight + padding,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.ALGORITHM.BFS,
-            type: BUTTON_TYPES.ALGORITHM,
-            action: function () {
-                BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.BFS;
-                clearBoardExceptWalls(map);
-                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
-            },
-        },
-        [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: {
-            x: 2 * baseX + 3 * buttonWidth + 2 * padding,
-            y: baseY + buttonHeight + padding,
-            width: buttonWidth,
-            height: buttonHeight,
-            text: BUTTON_MODES.ALGORITHM.DIJKSTRAS,
-            type: BUTTON_TYPES.ALGORITHM,
-            action: function () {
-                BUTTON_MODES.ALGORITHM.CURRENT =
-                    BUTTON_MODES.ALGORITHM.DIJKSTRAS;
-                clearBoardExceptWalls(map);
-                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
-            },
+        [BUTTON_MODES.OPTION.RESTART]: function () {
+            start.x = -1;
+            start.y = -1;
+            end.x = -1;
+            end.y = -1;
+            map.forEach((x) => x.fill(EMPTY));
         },
     };
+
+    Object.entries(OPTION_ACTIONS).forEach(([name, action], col) => {
+        createButton(name, BUTTON_TYPES.OPTION, 0, col, action);
+    });
+
+    Object.entries(ALGORITHMS).forEach(([name, algorithm], col) => {
+        createButton(name, BUTTON_TYPES.ALGORITHM, 1, col, () => {
+            BUTTON_MODES.ALGORITHM.CURRENT = name;
+            clearBoardExceptWalls(map);
+            algorithm(board);
+        });
+    });
+
+    return buttons;
 };
 
 const drawButtons = (buttons) => {
@@ -282,12 +181,12 @@ const handleBoardClick = (board) => {
     ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT]?.(board);
 };
 
-const create = function ({ width, height, cellSize, padding }) {
+const create = function () {
     const board = {
-        width,
-        height,
-        cellSize,
-        padding,
+        height: 20,
+        width: 20,
+        cellSize: 20,
+        padding: 10,
         palette: {
             0: r.BLACK,
             1: r.WHITE,
@@ -311,8 +210,13 @@ const create = function ({ width, height, cellSize, padding }) {
     return {
         ...board,
         draw: function () {
+            r.BeginDrawing();
+            r.ClearBackground(COLORS.BGCOLOR);
+
             drawBoard(this);
             drawButtons(this.buttons);
+
+            r.EndDrawing();
         },
         update: function () {
             handleOptionSelection(this);
