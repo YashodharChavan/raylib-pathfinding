@@ -176,10 +176,10 @@ const Dijkstras = (board) => {
 
     if (isInvalid(start) || isInvalid(end)) return;
 
-    openList.push({ ...start, g: 0 });
+    openList.push({ ...start, f: 0 });
 
     while (openList.length > 0) {
-        openList.sort((a, b) => a.g - b.g);
+        openList.sort((a, b) => a.f - b.f);
         const currentNode = openList.shift();
 
         closedList.push(currentNode);
@@ -205,8 +205,6 @@ const Dijkstras = (board) => {
             )
                 continue;
 
-            neighbor.f = neighbor.g;
-
             if (!isPresent(openList, neighbor)) {
                 openList.push(neighbor);
                 map[neighbor.y][neighbor.x] = OPEN;
@@ -218,8 +216,8 @@ const Dijkstras = (board) => {
                     (x) => x.y === neighbor.y && x.x === neighbor.x,
                 );
 
-                if (neighbor.g < openList[itemIdx].g) {
-                    openList[itemIdx].g = neighbor.g;
+                if (neighbor.f < openList[itemIdx].f) {
+                    openList[itemIdx].f = neighbor.f;
                     openList[itemIdx].parent = neighbor.parent;
                 }
             }
