@@ -56,7 +56,15 @@ const COLORS = {
     },
 };
 
-
+const CELL_TYPES = {
+    0: { square: r.BLACK, info: "Wall" },
+    1: { square: r.WHITE, info: "Empty" },
+    2: { square: r.GREEN, info: "Open" },
+    3: { square: r.RED, info: "Closed" },
+    4: { square: r.PURPLE, info: "Path" },
+    START: { square: r.DARKGREEN, info: "Start" },
+    END: { square: r.GOLD, info: "End" },
+};
 
 module.exports = {
     WALL,
@@ -69,4 +77,5 @@ module.exports = {
     BUTTON_MODES,
     ALGORITHMS,
     COLORS,
+    CELL_TYPES,
 };

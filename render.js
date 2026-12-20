@@ -7,7 +7,11 @@ const setup = function () {
     const screen = calcScreenDimensions(board);
 
     r.SetTraceLogLevel(r.LOG_NONE);
-    r.InitWindow(screen.width, screen.height, "A* Pathfinding");
+    r.InitWindow(
+        screen.width,
+        screen.height,
+        "PATHFINDING ALGORITHM VISUALIZATION",
+    );
     r.SetTargetFPS(60);
 
     return board;

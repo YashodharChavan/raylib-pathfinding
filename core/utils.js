@@ -15,7 +15,7 @@ const calcScreenDimensions = (config) => {
 
     return {
         width: width * (cellSize + 1) + 2 * padding,
-        height: height * (cellSize + 7),
+        height: height * (cellSize + 5) + 2 * padding,
     };
 };
 

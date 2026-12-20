@@ -14,6 +14,7 @@ const {
     BUTTON_MODES,
     ALGORITHMS,
     COLORS,
+    CELL_TYPES,
 } = require("../core/constants");
 
 const handleOptionSelection = (board) => {
@@ -41,20 +42,19 @@ const handleOptionSelection = (board) => {
 };
 
 const drawLegend = (board) => {
-    const { cellTypes, padding, width, cellSize, height } = board;
+    const { padding, cellSize, height } = board;
 
     const squareSize = 14;
     const fontSize = 14;
     const gap = 12;
 
     let x = padding;
-    const y = height * (cellSize + 1) + 2 * padding - 22;
+    const y = height * (cellSize + 5) + 2 * padding - 22;
 
-    Object.values(cellTypes).forEach(({ square, info }) => {
-        r.DrawRectangle(x, y, squareSize, squareSize, square);
-
+    Object.values(CELL_TYPES).forEach(({ square, info }) => {
         const textWidth = r.MeasureText(info, fontSize);
-
+        
+        r.DrawRectangle(x, y, squareSize, squareSize, square);
         r.DrawText(info, x + squareSize + 5, y, fontSize, r.WHITE);
 
         x += squareSize + 5 + textWidth + gap;
@@ -204,8 +204,8 @@ const handleBoardClick = (board) => {
 
 const create = function () {
     const board = {
-        height: 20,
-        width: 20,
+        height: 30,
+        width: 30,
         cellSize: 20,
         padding: 10,
         palette: {
@@ -223,16 +223,6 @@ const create = function () {
 
         map: null,
         buttons: null,
-
-        cellTypes: {
-            0: { square: r.BLACK, info: "Wall" },
-            1: { square: r.WHITE, info: "Empty" },
-            2: { square: r.GREEN, info: "Open" },
-            3: { square: r.RED, info: "Closed" },
-            4: { square: r.PURPLE, info: "Path" },
-            START: { square: r.DARKGREEN, info: "Start" },
-            END: { square: r.GOLD, info: "End" },
-        },
     };
 
     board.map = createMap(board);
@@ -246,7 +236,7 @@ const create = function () {
 
             drawBoard(this);
             drawButtons(this.buttons);
-            drawLegend(this)
+            drawLegend(this);
 
             r.EndDrawing();
         },
