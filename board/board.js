@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { AStar, DFS } = require("../core/astar");
+const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 const {
     createMap,
     areEqual,
@@ -27,12 +27,16 @@ const BUTTON_MODES = {
         CURRENT: "NONE",
         A_STAR: "A_STAR",
         DFS: "DFS",
+        BFS: "BFS",
+        DIJKSTRAS: "DIJKSTRAS",
     },
 };
 
 const ALGORITHMS = {
     [BUTTON_MODES.ALGORITHM.A_STAR]: AStar,
     [BUTTON_MODES.ALGORITHM.DFS]: DFS,
+    [BUTTON_MODES.ALGORITHM.BFS]: BFS,
+    [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: Dijkstras,
 };
 
 const COLORS = {
@@ -66,7 +70,7 @@ const handleOptionSelection = (board) => {
     BUTTON_MODES[selectedButton.type].CURRENT = selectedButton.text;
 
     if (selectedButton.type === BUTTON_TYPES.ALGORITHM) {
-        buttons[BUTTON_MODES[BUTTON_TYPES.ALGORITHM].CURRENT].action();
+        buttons[BUTTON_MODES.ALGORITHM.CURRENT].action();
     }
 };
 
@@ -107,8 +111,7 @@ const createButtons = (board) => {
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.OPTION].START,
-            color: r.BLUE,
+            text: BUTTON_MODES.OPTION.START,
             type: BUTTON_TYPES.OPTION,
             action: function (x, y) {
                 if (map[y][x] === WALL || areEqual({ x, y }, end)) return;
@@ -122,8 +125,7 @@ const createButtons = (board) => {
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.OPTION].END,
-            color: r.BLUE,
+            text: BUTTON_MODES.OPTION.END,
             type: BUTTON_TYPES.OPTION,
             action: function (x, y) {
                 if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
@@ -137,8 +139,7 @@ const createButtons = (board) => {
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.OPTION].WALL,
-            color: r.BLUE,
+            text: BUTTON_MODES.OPTION.WALL,
             type: BUTTON_TYPES.OPTION,
             action: function (x, y) {
                 if (areEqual(start, { x, y }) || areEqual(end, { x, y }))
@@ -152,8 +153,7 @@ const createButtons = (board) => {
             y: baseY,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.OPTION].RESTART,
-            color: r.BLUE,
+            text: BUTTON_MODES.OPTION.RESTART,
             type: BUTTON_TYPES.OPTION,
             action: function () {
                 start.x = -1;
@@ -168,8 +168,7 @@ const createButtons = (board) => {
             y: baseY + buttonHeight + padding,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.ALGORITHM].DFS,
-            color: r.GREEN,
+            text: BUTTON_MODES.ALGORITHM.DFS,
             type: BUTTON_TYPES.ALGORITHM,
             action: function () {
                 BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.DFS;
@@ -182,11 +181,37 @@ const createButtons = (board) => {
             y: baseY + buttonHeight + padding,
             width: buttonWidth,
             height: buttonHeight,
-            text: BUTTON_MODES[BUTTON_TYPES.ALGORITHM].A_STAR,
-            color: r.GREEN,
+            text: BUTTON_MODES.ALGORITHM.A_STAR,
             type: BUTTON_TYPES.ALGORITHM,
             action: function () {
                 BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.A_STAR;
+                clearBoardExceptWalls(map);
+                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
+            },
+        },
+        [BUTTON_MODES.ALGORITHM.BFS]: {
+            x: 2 * baseX + 2 * buttonWidth + padding,
+            y: baseY + buttonHeight + padding,
+            width: buttonWidth,
+            height: buttonHeight,
+            text: BUTTON_MODES.ALGORITHM.BFS,
+            type: BUTTON_TYPES.ALGORITHM,
+            action: function () {
+                BUTTON_MODES.ALGORITHM.CURRENT = BUTTON_MODES.ALGORITHM.BFS;
+                clearBoardExceptWalls(map);
+                ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
+            },
+        },
+        [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: {
+            x: 2 * baseX + 3 * buttonWidth + 2 * padding,
+            y: baseY + buttonHeight + padding,
+            width: buttonWidth,
+            height: buttonHeight,
+            text: BUTTON_MODES.ALGORITHM.DIJKSTRAS,
+            type: BUTTON_TYPES.ALGORITHM,
+            action: function () {
+                BUTTON_MODES.ALGORITHM.CURRENT =
+                    BUTTON_MODES.ALGORITHM.DIJKSTRAS;
                 clearBoardExceptWalls(map);
                 ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT](board);
             },
