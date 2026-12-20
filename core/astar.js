@@ -1,9 +1,17 @@
-const { areEqual, isInvalid } = require("./utils");
+const { areEqual, isInvalid, createMap, isOutOfBounds } = require("./utils");
 
+const WALL = 0;
+const EMPTY = 1;
 const OPEN = 2;
 const CLOSED = 3;
 const PATH = 4;
 
+const DIRECTIONS = [
+    { x: 1, y: 0 },
+    { x: -1, y: 0 },
+    { x: 0, y: -1 },
+    { x: 0, y: 1 },
+];
 const manhattanDistance = (end) => {
     return function (point) {
         return Math.abs(point.x - end.x) + Math.abs(point.y - end.y);
@@ -15,25 +23,18 @@ const isPresent = (list, neighbor) => {
 };
 
 const initNeighbors = (width, height) => {
-    const directions = [
-        { x: 1, y: 0 },
-        { x: -1, y: 0 },
-        { x: 0, y: -1 },
-        { x: 0, y: 1 },
-    ];
-
     return function (currentNode, parentIdx, g) {
         const neighbors = [];
-        for (const direction of directions) {
-            const nextX = currentNode.x + direction.x;
-            const nextY = currentNode.y + direction.y;
+        for (const direction of DIRECTIONS) {
+            const nextCoords = {
+                x: currentNode.x + direction.x,
+                y: currentNode.y + direction.y,
+            };
 
-            if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height)
-                continue;
+            if (isOutOfBounds(width, height, nextCoords)) continue;
 
             neighbors.push({
-                x: nextX,
-                y: nextY,
+                ...nextCoords,
                 parent: parentIdx,
                 g: g + 1,
             });
@@ -105,6 +106,32 @@ const AStar = (board) => {
     return null;
 };
 
+const DFS = (board, point = board.start, visited = createMap(board, false)) => {
+    const { map, start, end, width, height } = board;
+
+    if (isInvalid(start) || isInvalid(end)) return;
+    if (isOutOfBounds(width, height, point)) return false;
+    if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
+        return false;
+    if (areEqual(point, end)) return true;
+
+    map[point.y][point.x] = PATH;
+    visited[point.y][point.x] = true;
+
+    for (const direction of DIRECTIONS) {
+        const nextPoint = {
+            x: point.x + direction.x,
+            y: point.y + direction.y,
+        };
+
+        const next = DFS(board, nextPoint, visited);
+        if (next) return true;
+    }
+    map[point.y][point.x] = EMPTY;
+    return false;
+};
+
 module.exports = {
     AStar,
+    DFS,
 };

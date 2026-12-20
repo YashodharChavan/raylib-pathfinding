@@ -1,12 +1,7 @@
-const create = (width, height) =>
-    Array.from({ length: height }, () => Array.from({ length: width }).fill(1));
-
-const createMap = (board) => {
-    const { width, height } = board;
-    const map = create(width, height);
-
-    return map;
-};
+const createMap = ({ width, height }, initial = 1) =>
+    Array.from({ length: height }, () =>
+        Array.from({ length: width }).fill(initial),
+    );
 
 const areEqual = (object1, object2) => {
     return object1.x === object2.x && object1.y === object2.y;
@@ -17,7 +12,7 @@ const calcScreenDimensions = (config) => {
 
     return {
         width: width * (cellSize + 1) + 2 * padding,
-        height: height * (cellSize + 5) + padding,
+        height: height * (cellSize + 7),
     };
 };
 
@@ -29,10 +24,15 @@ const isInvalid = (point) => {
     return point.x < 0 || point.y < 0;
 };
 
+const isOutOfBounds = (width, height, point) => {
+    return point.x < 0 || point.x >= width || point.y < 0 || point.y >= height;
+};
+
 module.exports = {
     createMap,
     areEqual,
     calcScreenDimensions,
     isEmpty,
     isInvalid,
+    isOutOfBounds,
 };
