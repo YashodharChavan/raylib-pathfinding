@@ -1,4 +1,4 @@
-const { WALL, EMPTY } = require("./constants");
+const { WALL, EMPTY, START, END } = require("./constants");
 
 const createMap = ({ width, height }, initial = 1) =>
     Array.from({ length: height }, () =>
@@ -43,6 +43,20 @@ const isPresent = (list, neighbor) => {
     return list.some((item) => item.x === neighbor.x && item.y === neighbor.y);
 };
 
+const reassignEndpoints = (map, start, end) => {
+    if (isPointNotSet(start) || isPointNotSet(end)) return;
+    map[start.y][start.x] = START;
+    map[end.y][end.x] = END;
+};
+
+const setEndpoint = function (map, x, y, pointA, pointB, assign) {
+    if (map[y][x] === WALL || areEqual({ x, y }, pointB)) return;
+    clearBoardExceptWalls(map);
+
+    Object.assign(pointA, { x, y, isSet: true });
+    map[y][x] = assign;
+};
+
 module.exports = {
     createMap,
     areEqual,
@@ -52,4 +66,6 @@ module.exports = {
     isOutOfBounds,
     clearBoardExceptWalls,
     isPresent,
+    reassignEndpoints,
+    setEndpoint,
 };

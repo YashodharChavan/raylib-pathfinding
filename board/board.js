@@ -1,18 +1,14 @@
 const r = require("raylib");
 const {
     createMap,
-    areEqual,
     isOutOfBounds,
-    clearBoardExceptWalls,
-    isPointNotSet,
+    reassignEndpoints,
 } = require("../core/utils");
+const { createButtons, drawButtons } = require("./buttons");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 
 const {
-    WALL,
     EMPTY,
-    START,
-    END,
     PALETTE,
     BUTTON_TYPES,
     BUTTON_MODES,
@@ -68,102 +64,6 @@ const drawLegend = (board) => {
         r.DrawText(info, x + squareSize + 5, y, fontSize, r.WHITE);
 
         x += squareSize + 5 + textWidth + gap;
-    });
-};
-
-const reassignEndpoints = (map, start, end) => {
-    if (isPointNotSet(start) || isPointNotSet(end)) return;
-    map[start.y][start.x] = START;
-    map[end.y][end.x] = END;
-};
-
-const handleEndpointClick = function (map, x, y, pointA, pointB, assign) {
-    if (map[y][x] === WALL || areEqual({ x, y }, pointB)) return;
-    clearBoardExceptWalls(map);
-
-    Object.assign(pointA, { x, y, isSet: true });
-    map[y][x] = assign;
-};
-
-const createButtons = (board) => {
-    const { padding, start, end, map, height, width, cellSize } = board;
-
-    const buttonWidth = (width * (cellSize + 1) - 3 * padding) / 4;
-    const buttonHeight = cellSize * 2;
-    const baseX = padding;
-    const baseY = height * (cellSize + 1) + 2 * padding;
-
-    const buttons = {};
-
-    const createButton = (name, type, row, col, action) => {
-        buttons[name] = {
-            x: baseX + col * (buttonWidth + padding),
-            y: baseY + row * (buttonHeight + padding),
-            width: buttonWidth,
-            height: buttonHeight,
-            text: name,
-            type,
-            action,
-        };
-    };
-
-    const OPTION_ACTIONS = {
-        [BUTTON_MODES.OPTION.START]: function (x, y) {
-            handleEndpointClick(map, x, y, start, end, START);
-        },
-        [BUTTON_MODES.OPTION.END]: function (x, y) {
-            handleEndpointClick(map, x, y, end, start, END);
-        },
-        [BUTTON_MODES.OPTION.WALL]: function (x, y) {
-            if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
-            clearBoardExceptWalls(map);
-            map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
-        },
-        [BUTTON_MODES.OPTION.RESTART]: function () {
-            start.isSet = false;
-            end.isSet = false;
-            map.forEach((row) => row.fill(EMPTY));
-        },
-    };
-
-    Object.entries(OPTION_ACTIONS).forEach(([name, action], col) => {
-        createButton(name, BUTTON_TYPES.OPTION, 0, col, action);
-    });
-
-    Object.entries(ALGORITHMS).forEach(([name, algorithm], col) => {
-        createButton(name, BUTTON_TYPES.ALGORITHM, 1, col, () => {
-            BUTTON_MODES.ALGORITHM.CURRENT = name;
-            clearBoardExceptWalls(map);
-            algorithm(board);
-            reassignEndpoints(map, start, end);
-        });
-    });
-
-    return buttons;
-};
-
-const drawButtons = (buttons) => {
-    const fontSize = 18;
-
-    Object.keys(buttons).forEach((key) => {
-        const button = buttons[key];
-        const text = button.text;
-        const dimensions = r.MeasureTextEx(
-            r.GetFontDefault(),
-            text,
-            fontSize,
-            0,
-        );
-        const textX = button.x + (button.width - dimensions.x) / 2;
-        const textY = button.y + (button.height - dimensions.y) / 2;
-
-        const color =
-            BUTTON_MODES[button.type].CURRENT === button.text
-                ? COLORS[button.type].CURRENT
-                : COLORS[button.type].OTHER;
-
-        r.DrawRectangleRec(button, color);
-        r.DrawText(text, textX, textY, fontSize, r.WHITE);
     });
 };
 
@@ -232,7 +132,7 @@ const create = function () {
     };
 
     board.map = createMap(board);
-    board.buttons = createButtons(board);
+    board.buttons = createButtons(board, ALGORITHMS);
 
     return {
         ...board,
