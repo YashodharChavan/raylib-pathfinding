@@ -22,8 +22,8 @@ const isEmpty = (object) => {
     return Object.keys(object).length === 0;
 };
 
-const isInvalid = (point) => {
-    return point.x < 0 || point.y < 0;
+const isPointNotSet = (point) => {
+    return !point.isSet;
 };
 
 const isOutOfBounds = (width, height, point) => {
@@ -48,7 +48,7 @@ module.exports = {
     areEqual,
     calcScreenDimensions,
     isEmpty,
-    isInvalid,
+    isPointNotSet,
     isOutOfBounds,
     clearBoardExceptWalls,
     isPresent,

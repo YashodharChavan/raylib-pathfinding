@@ -5,6 +5,7 @@ const {
     isEmpty,
     isOutOfBounds,
     clearBoardExceptWalls,
+    isPointNotSet,
 } = require("../core/utils");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 
@@ -70,7 +71,7 @@ const drawLegend = (board) => {
 };
 
 const drawPoint = (point, board, color) => {
-    if (isEmpty(point) || point.x < 0 || point.y < 0) return;
+    if (isPointNotSet(point)) return;
     const { cellSize, padding } = board;
     const size = {
         x: cellSize,
@@ -111,12 +112,14 @@ const createButtons = (board) => {
             clearBoardExceptWalls(map);
             start.x = x;
             start.y = y;
+            start.isSet = true;
         },
         [BUTTON_MODES.OPTION.END]: function (x, y) {
             if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
             clearBoardExceptWalls(map);
             end.x = x;
             end.y = y;
+            end.isSet = true;
         },
         [BUTTON_MODES.OPTION.WALL]: function (x, y) {
             if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
@@ -217,8 +220,8 @@ const create = function () {
         cellSize: 20,
         padding: 10,
 
-        start: { x: -1, y: -1 },
-        end: { x: -1, y: -1 },
+        start: { x: 0, y: 0, isSet: false },
+        end: { x: 0, y: 0, isSet: false },
     };
 
     board.map = createMap(board);

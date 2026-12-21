@@ -1,6 +1,6 @@
 const {
     areEqual,
-    isInvalid,
+    isPointNotSet,
     createMap,
     isOutOfBounds,
     isPresent,
@@ -37,7 +37,7 @@ const initNeighbors = (width, height) => {
 const DFS = (board, point = board.start, visited = createMap(board, false)) => {
     const { map, start, end, width, height } = board;
 
-    if (isInvalid(start) || isInvalid(end)) return;
+    if (isPointNotSet(start) || isPointNotSet(end)) return;
     if (isOutOfBounds(width, height, point)) return false;
     if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
         return false;
@@ -62,7 +62,7 @@ const DFS = (board, point = board.start, visited = createMap(board, false)) => {
 const BFS = (board, visited = createMap(board, false)) => {
     const { map, start, end, width, height } = board;
 
-    if (isInvalid(start) || isInvalid(end)) return;
+    if (isPointNotSet(start) || isPointNotSet(end)) return;
     const queue = [start];
     let queueIdx = 0;
 
@@ -103,7 +103,7 @@ const shortestPath = (board, heuristic) => {
     const closedList = [];
     const findNeighbors = initNeighbors(width, height);
 
-    if (isInvalid(start) || isInvalid(end)) return;
+    if (isPointNotSet(start) || isPointNotSet(end)) return;
 
     openList.push({ ...start, f: heuristic(start), g: 0 });
 
