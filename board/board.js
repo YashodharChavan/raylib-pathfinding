@@ -6,18 +6,26 @@ const {
     isOutOfBounds,
     clearBoardExceptWalls,
 } = require("../core/utils");
+const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 
 const {
     WALL,
     EMPTY,
+    PALETTE,
     BUTTON_TYPES,
     BUTTON_MODES,
-    ALGORITHMS,
     COLORS,
     CELL_TYPES,
 } = require("../core/constants");
 
-const handleOptionSelection = (board) => {
+const ALGORITHMS = {
+    [BUTTON_MODES.ALGORITHM.DFS]: DFS,
+    [BUTTON_MODES.ALGORITHM.BFS]: BFS,
+    [BUTTON_MODES.ALGORITHM.A_STAR]: AStar,
+    [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: Dijkstras,
+};
+
+const handleOptionClick = (board) => {
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
 
     const { buttons } = board;
@@ -53,7 +61,7 @@ const drawLegend = (board) => {
 
     Object.values(CELL_TYPES).forEach(({ square, info }) => {
         const textWidth = r.MeasureText(info, fontSize);
-        
+
         r.DrawRectangle(x, y, squareSize, squareSize, square);
         r.DrawText(info, x + squareSize + 5, y, fontSize, r.WHITE);
 
@@ -165,7 +173,7 @@ const drawButtons = (buttons) => {
 };
 
 const drawBoard = (board) => {
-    const { cellSize, padding, map, palette, start, end } = board;
+    const { cellSize, padding, map, start, end } = board;
 
     for (let y = 0; y < board.height; y++) {
         for (let x = 0; x < board.width; x++) {
@@ -175,17 +183,17 @@ const drawBoard = (board) => {
                 width: cellSize,
                 height: cellSize,
             };
-            const color = palette[map[y][x]];
+            const color = PALETTE[map[y][x]];
 
             r.DrawRectangleRec(rect, color);
         }
     }
 
-    drawPoint(start, board, palette.START);
-    drawPoint(end, board, palette.END);
+    drawPoint(start, board, PALETTE.START);
+    drawPoint(end, board, PALETTE.END);
 };
 
-const handleBoardClick = (board) => {
+const handleMapClick = (board) => {
     const { cellSize, padding, width, height, buttons } = board;
 
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
@@ -208,21 +216,9 @@ const create = function () {
         width: 30,
         cellSize: 20,
         padding: 10,
-        palette: {
-            0: r.BLACK,
-            1: r.WHITE,
-            2: r.GREEN,
-            3: r.RED,
-            4: r.PURPLE,
-            START: r.DARKGREEN,
-            END: r.GOLD,
-        },
 
         start: { x: -1, y: -1 },
         end: { x: -1, y: -1 },
-
-        map: null,
-        buttons: null,
     };
 
     board.map = createMap(board);
@@ -241,8 +237,8 @@ const create = function () {
             r.EndDrawing();
         },
         update: function () {
-            handleOptionSelection(this);
-            handleBoardClick(this);
+            handleOptionClick(this);
+            handleMapClick(this);
         },
     };
 };

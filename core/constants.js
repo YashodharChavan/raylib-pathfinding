@@ -1,7 +1,5 @@
 const r = require("raylib");
 
-const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
-
 const WALL = 0;
 const EMPTY = 1;
 const OPEN = 2;
@@ -37,13 +35,6 @@ const BUTTON_MODES = {
     },
 };
 
-const ALGORITHMS = {
-    [BUTTON_MODES.ALGORITHM.DFS]: DFS,
-    [BUTTON_MODES.ALGORITHM.BFS]: BFS,
-    [BUTTON_MODES.ALGORITHM.A_STAR]: AStar,
-    [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: Dijkstras,
-};
-
 const COLORS = {
     BGCOLOR: { r: 15, g: 23, b: 42, a: 255 },
     [BUTTON_TYPES.ALGORITHM]: {
@@ -66,6 +57,16 @@ const CELL_TYPES = {
     END: { square: r.GOLD, info: "End" },
 };
 
+const PALETTE = {
+    [WALL]: r.BLACK,
+    [EMPTY]: r.WHITE,
+    [OPEN]: r.GREEN,
+    [CLOSED]: r.RED,
+    [PATH]: r.PURPLE,
+    START: r.DARKGREEN,
+    END: r.GOLD,
+};
+
 module.exports = {
     WALL,
     EMPTY,
@@ -75,7 +76,7 @@ module.exports = {
     DIRECTIONS,
     BUTTON_TYPES,
     BUTTON_MODES,
-    ALGORITHMS,
     COLORS,
     CELL_TYPES,
+    PALETTE,
 };

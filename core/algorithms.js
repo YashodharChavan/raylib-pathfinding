@@ -5,19 +5,7 @@ const {
     isOutOfBounds,
     isPresent,
 } = require("./utils");
-
-const WALL = 0;
-const EMPTY = 1;
-const OPEN = 2;
-const CLOSED = 3;
-const PATH = 4;
-
-const DIRECTIONS = [
-    { x: 1, y: 0 },
-    { x: -1, y: 0 },
-    { x: 0, y: -1 },
-    { x: 0, y: 1 },
-];
+const { WALL, EMPTY, OPEN, CLOSED, PATH, DIRECTIONS } = require("./constants");
 
 const manhattanDistance = (end) => {
     return function (point) {
@@ -80,6 +68,7 @@ const BFS = (board, visited = createMap(board, false)) => {
 
     while (queue.length > 0) {
         let point = queue[queueIdx++];
+        if (!point) break;
         if (isOutOfBounds(width, height, point)) continue;
         if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
             continue;

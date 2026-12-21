@@ -1,5 +1,4 @@
-const WALL = 0;
-const EMPTY = 1;
+const { WALL, EMPTY } = require("./constants");
 
 const createMap = ({ width, height }, initial = 1) =>
     Array.from({ length: height }, () =>
