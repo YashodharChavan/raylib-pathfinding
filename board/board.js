@@ -2,7 +2,6 @@ const r = require("raylib");
 const {
     createMap,
     areEqual,
-    isEmpty,
     isOutOfBounds,
     clearBoardExceptWalls,
     isPointNotSet,
@@ -12,6 +11,8 @@ const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 const {
     WALL,
     EMPTY,
+    START,
+    END,
     PALETTE,
     BUTTON_TYPES,
     BUTTON_MODES,
@@ -70,18 +71,11 @@ const drawLegend = (board) => {
     });
 };
 
-const drawPoint = (point, board, color) => {
-    if (isPointNotSet(point)) return;
-    const { cellSize, padding } = board;
-    const size = {
-        x: cellSize,
-        y: cellSize,
-    };
-    const position = {
-        x: point.x * (cellSize + 1) + padding,
-        y: point.y * (cellSize + 1) + padding,
-    };
-    r.DrawRectangleV(position, size, color);
+const reassignEndpoints = (map, start, end) => {
+    if (Object.keys(start).length === 1 || Object.keys(end).length === 1)
+        return;
+    map[start.y][start.x] = START;
+    map[end.y][end.x] = END;
 };
 
 const createButtons = (board) => {
@@ -113,6 +107,7 @@ const createButtons = (board) => {
             start.x = x;
             start.y = y;
             start.isSet = true;
+            map[y][x] = START;
         },
         [BUTTON_MODES.OPTION.END]: function (x, y) {
             if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
@@ -120,6 +115,7 @@ const createButtons = (board) => {
             end.x = x;
             end.y = y;
             end.isSet = true;
+            map[y][x] = END;
         },
         [BUTTON_MODES.OPTION.WALL]: function (x, y) {
             if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
@@ -127,10 +123,8 @@ const createButtons = (board) => {
             map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
         },
         [BUTTON_MODES.OPTION.RESTART]: function () {
-            start.x = -1;
-            start.y = -1;
-            end.x = -1;
-            end.y = -1;
+            start.isSet = false;
+            end.isSet = false;
             map.forEach((x) => x.fill(EMPTY));
         },
     };
@@ -144,6 +138,7 @@ const createButtons = (board) => {
             BUTTON_MODES.ALGORITHM.CURRENT = name;
             clearBoardExceptWalls(map);
             algorithm(board);
+            reassignEndpoints(map, start, end);
         });
     });
 
@@ -175,8 +170,8 @@ const drawButtons = (buttons) => {
     });
 };
 
-const drawBoard = (board) => {
-    const { cellSize, padding, map, start, end } = board;
+const drawMap = (board) => {
+    const { cellSize, padding, map } = board;
 
     for (let y = 0; y < board.height; y++) {
         for (let x = 0; x < board.width; x++) {
@@ -186,18 +181,16 @@ const drawBoard = (board) => {
                 width: cellSize,
                 height: cellSize,
             };
-            const color = PALETTE[map[y][x]];
+            const color = PALETTE[map[y]?.[x] ?? EMPTY];
 
             r.DrawRectangleRec(rect, color);
         }
     }
-
-    drawPoint(start, board, PALETTE.START);
-    drawPoint(end, board, PALETTE.END);
 };
 
 const handleMapClick = (board) => {
-    const { cellSize, padding, width, height, buttons } = board;
+    const { cellSize, padding, width, height, buttons, start, end, map } =
+        board;
 
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
     const mouseX = r.GetMouseX();
@@ -211,6 +204,7 @@ const handleMapClick = (board) => {
 
     buttons[BUTTON_MODES.OPTION.CURRENT].action(x, y);
     ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT]?.(board);
+    reassignEndpoints(map, start, end);
 };
 
 const create = function () {
@@ -220,8 +214,8 @@ const create = function () {
         cellSize: 20,
         padding: 10,
 
-        start: { x: 0, y: 0, isSet: false },
-        end: { x: 0, y: 0, isSet: false },
+        start: { isSet: false },
+        end: { isSet: false },
     };
 
     board.map = createMap(board);
@@ -233,7 +227,7 @@ const create = function () {
             r.BeginDrawing();
             r.ClearBackground(COLORS.BGCOLOR);
 
-            drawBoard(this);
+            drawMap(this);
             drawButtons(this.buttons);
             drawLegend(this);
 

@@ -130,7 +130,7 @@ const shortestPath = (board, heuristic) => {
         for (const neighbor of neighbors) {
             if (
                 isPresent(closedList, neighbor) ||
-                map[neighbor.y][neighbor.x] === 0
+                map[neighbor.y][neighbor.x] === WALL
             )
                 continue;
 

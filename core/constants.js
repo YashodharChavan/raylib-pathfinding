@@ -5,6 +5,8 @@ const EMPTY = 1;
 const OPEN = 2;
 const CLOSED = 3;
 const PATH = 4;
+const START = 5;
+const END = 6;
 
 const DIRECTIONS = [
     { x: 1, y: 0 },
@@ -48,13 +50,13 @@ const COLORS = {
 };
 
 const CELL_TYPES = {
-    0: { square: r.BLACK, info: "Wall" },
-    1: { square: r.WHITE, info: "Empty" },
-    2: { square: r.GREEN, info: "Open" },
-    3: { square: r.RED, info: "Closed" },
-    4: { square: r.PURPLE, info: "Path" },
-    START: { square: r.DARKGREEN, info: "Start" },
-    END: { square: r.GOLD, info: "End" },
+    [WALL]: { square: r.BLACK, info: "Wall" },
+    [EMPTY]: { square: r.WHITE, info: "Empty" },
+    [OPEN]: { square: r.GREEN, info: "Open" },
+    [CLOSED]: { square: r.RED, info: "Closed" },
+    [PATH]: { square: r.PURPLE, info: "Path" },
+    [START]: { square: r.DARKGREEN, info: "Start" },
+    [END]: { square: r.GOLD, info: "End" },
 };
 
 const PALETTE = {
@@ -63,8 +65,8 @@ const PALETTE = {
     [OPEN]: r.GREEN,
     [CLOSED]: r.RED,
     [PATH]: r.PURPLE,
-    START: r.DARKGREEN,
-    END: r.GOLD,
+    [START]: r.DARKGREEN,
+    [END]: r.GOLD,
 };
 
 module.exports = {
@@ -73,6 +75,8 @@ module.exports = {
     OPEN,
     CLOSED,
     PATH,
+    START,
+    END,
     DIRECTIONS,
     BUTTON_TYPES,
     BUTTON_MODES,
