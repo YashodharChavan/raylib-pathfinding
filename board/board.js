@@ -72,10 +72,17 @@ const drawLegend = (board) => {
 };
 
 const reassignEndpoints = (map, start, end) => {
-    if (Object.keys(start).length === 1 || Object.keys(end).length === 1)
-        return;
+    if (isPointNotSet(start) || isPointNotSet(end)) return;
     map[start.y][start.x] = START;
     map[end.y][end.x] = END;
+};
+
+const handleEndpointClick = function (map, x, y, pointA, pointB, assign) {
+    if (map[y][x] === WALL || areEqual({ x, y }, pointB)) return;
+    clearBoardExceptWalls(map);
+
+    Object.assign(pointA, { x, y, isSet: true });
+    map[y][x] = assign;
 };
 
 const createButtons = (board) => {
@@ -102,20 +109,10 @@ const createButtons = (board) => {
 
     const OPTION_ACTIONS = {
         [BUTTON_MODES.OPTION.START]: function (x, y) {
-            if (map[y][x] === WALL || areEqual({ x, y }, end)) return;
-            clearBoardExceptWalls(map);
-            start.x = x;
-            start.y = y;
-            start.isSet = true;
-            map[y][x] = START;
+            handleEndpointClick(map, x, y, start, end, START);
         },
         [BUTTON_MODES.OPTION.END]: function (x, y) {
-            if (map[y][x] === WALL || areEqual({ x, y }, start)) return;
-            clearBoardExceptWalls(map);
-            end.x = x;
-            end.y = y;
-            end.isSet = true;
-            map[y][x] = END;
+            handleEndpointClick(map, x, y, end, start, END);
         },
         [BUTTON_MODES.OPTION.WALL]: function (x, y) {
             if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
@@ -125,7 +122,7 @@ const createButtons = (board) => {
         [BUTTON_MODES.OPTION.RESTART]: function () {
             start.isSet = false;
             end.isSet = false;
-            map.forEach((x) => x.fill(EMPTY));
+            map.forEach((row) => row.fill(EMPTY));
         },
     };
 
@@ -207,6 +204,22 @@ const handleMapClick = (board) => {
     reassignEndpoints(map, start, end);
 };
 
+const draw = function (board) {
+    r.BeginDrawing();
+    r.ClearBackground(COLORS.BGCOLOR);
+
+    drawMap(board);
+    drawButtons(board.buttons);
+    drawLegend(board);
+
+    r.EndDrawing();
+};
+
+const update = function (board) {
+    handleOptionClick(board);
+    handleMapClick(board);
+};
+
 const create = function () {
     const board = {
         height: 30,
@@ -223,20 +236,8 @@ const create = function () {
 
     return {
         ...board,
-        draw: function () {
-            r.BeginDrawing();
-            r.ClearBackground(COLORS.BGCOLOR);
-
-            drawMap(this);
-            drawButtons(this.buttons);
-            drawLegend(this);
-
-            r.EndDrawing();
-        },
-        update: function () {
-            handleOptionClick(this);
-            handleMapClick(this);
-        },
+        draw,
+        update,
     };
 };
 

@@ -22,11 +22,11 @@ const isRunning = function () {
 };
 
 const draw = function (board) {
-    board.draw();
+    board.draw(board);
 };
 
 const update = function (board) {
-    board.update();
+    board.update(board);
 };
 
 const tearDown = function () {
