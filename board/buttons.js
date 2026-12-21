@@ -35,6 +35,7 @@ const buttonCreator = (board) => {
                 width: buttonWidth,
                 height: buttonHeight,
                 text: name,
+                selected: false,
                 type,
                 action,
             };
@@ -106,10 +107,9 @@ const drawButtons = (buttons) => {
         const textX = button.x + (button.width - dimensions.x) / 2;
         const textY = button.y + (button.height - dimensions.y) / 2;
 
-        const color =
-            BUTTONS[button.type].CURRENT === button.text
-                ? COLORS[button.type].CURRENT
-                : COLORS[button.type].OTHER;
+        const color = button.selected
+            ? COLORS[button.type].CURRENT
+            : COLORS[button.type].OTHER;
 
         r.DrawRectangleRec(button, color);
         r.DrawText(text, textX, textY, fontSize, r.WHITE);

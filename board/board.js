@@ -14,6 +14,7 @@ const {
     BUTTONS,
     COLORS,
     CELL_TYPES,
+    BUTTON_SELECTION,
 } = require("../core/constants");
 
 const ALGORITHMS = {
@@ -41,6 +42,10 @@ const handleOptionClick = (board) => {
         return;
     }
     BUTTONS[selectedButton.type].CURRENT = selectedButton.text;
+
+    buttons[BUTTON_SELECTION.CURRENT]?.selected = false;
+    BUTTON_SELECTION.CURRENT = selectedButton.text;
+    buttons[BUTTON_SELECTION.CURRENT]?.selected = true;
 
     if (selectedButton.type === BUTTON_TYPES.ALGORITHMS) {
         buttons[BUTTONS.ALGORITHMS.CURRENT].action();

@@ -69,6 +69,11 @@ const PALETTE = {
     [END]: r.GOLD,
 };
 
+const BUTTON_SELECTION = {
+    [BUTTON_TYPES.OPTIONS]: "NONE",
+    [BUTTON_TYPES.ALGORITHMS]: "NONE",
+};
+
 module.exports = {
     WALL,
     EMPTY,
@@ -83,4 +88,5 @@ module.exports = {
     COLORS,
     CELL_TYPES,
     PALETTE,
+    BUTTON_SELECTION,
 };
