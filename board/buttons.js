@@ -5,7 +5,7 @@ const {
     EMPTY,
     START,
     END,
-    BUTTON_MODES,
+    BUTTONS,
     BUTTON_TYPES,
     COLORS,
 } = require("../core/constants");
@@ -46,18 +46,18 @@ const createOptionsButton = (board, creator) => {
     const { start, end, map } = board;
 
     const OPTION_ACTIONS = {
-        [BUTTON_MODES.OPTION.START]: function (x, y) {
+        [BUTTONS.OPTIONS.START]: function (x, y) {
             setEndpoint(map, x, y, start, end, START);
         },
-        [BUTTON_MODES.OPTION.END]: function (x, y) {
+        [BUTTONS.OPTIONS.END]: function (x, y) {
             setEndpoint(map, x, y, end, start, END);
         },
-        [BUTTON_MODES.OPTION.WALL]: function (x, y) {
+        [BUTTONS.OPTIONS.WALL]: function (x, y) {
             if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
             clearBoardExceptWalls(map);
             map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
         },
-        [BUTTON_MODES.OPTION.RESTART]: function () {
+        [BUTTONS.OPTIONS.RESTART]: function () {
             start.isSet = false;
             end.isSet = false;
             map.forEach((row) => row.fill(EMPTY));
@@ -65,7 +65,7 @@ const createOptionsButton = (board, creator) => {
     };
 
     Object.entries(OPTION_ACTIONS).forEach(([name, action], col) => {
-        creator(name, BUTTON_TYPES.OPTION, 0, col, action);
+        creator(name, BUTTON_TYPES.OPTIONS, 0, col, action);
     });
 };
 
@@ -73,8 +73,8 @@ const createAlgorithmsButton = (board, creator, ALGORITHMS) => {
     const { map, start, end } = board;
 
     Object.entries(ALGORITHMS).forEach(([name, algorithm], col) => {
-        creator(name, BUTTON_TYPES.ALGORITHM, 1, col, () => {
-            BUTTON_MODES.ALGORITHM.CURRENT = name;
+        creator(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {
+            BUTTONS.ALGORITHMS.CURRENT = name;
             clearBoardExceptWalls(map);
             algorithm(board);
             reassignEndpoints(map, start, end);
@@ -107,7 +107,7 @@ const drawButtons = (buttons) => {
         const textY = button.y + (button.height - dimensions.y) / 2;
 
         const color =
-            BUTTON_MODES[button.type].CURRENT === button.text
+            BUTTONS[button.type].CURRENT === button.text
                 ? COLORS[button.type].CURRENT
                 : COLORS[button.type].OTHER;
 

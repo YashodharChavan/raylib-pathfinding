@@ -11,16 +11,16 @@ const {
     EMPTY,
     PALETTE,
     BUTTON_TYPES,
-    BUTTON_MODES,
+    BUTTONS,
     COLORS,
     CELL_TYPES,
 } = require("../core/constants");
 
 const ALGORITHMS = {
-    [BUTTON_MODES.ALGORITHM.DFS]: DFS,
-    [BUTTON_MODES.ALGORITHM.BFS]: BFS,
-    [BUTTON_MODES.ALGORITHM.A_STAR]: AStar,
-    [BUTTON_MODES.ALGORITHM.DIJKSTRAS]: Dijkstras,
+    [BUTTONS.ALGORITHMS.DFS]: DFS,
+    [BUTTONS.ALGORITHMS.BFS]: BFS,
+    [BUTTONS.ALGORITHMS.A_STAR]: AStar,
+    [BUTTONS.ALGORITHMS.DIJKSTRAS]: Dijkstras,
 };
 
 const handleOptionClick = (board) => {
@@ -36,14 +36,14 @@ const handleOptionClick = (board) => {
     if (!selectedKey) return;
     const selectedButton = buttons[selectedKey];
 
-    if (selectedButton.text === BUTTON_MODES.OPTION.RESTART) {
+    if (selectedButton.text === BUTTONS.OPTIONS.RESTART) {
         selectedButton.action();
         return;
     }
-    BUTTON_MODES[selectedButton.type].CURRENT = selectedButton.text;
+    BUTTONS[selectedButton.type].CURRENT = selectedButton.text;
 
-    if (selectedButton.type === BUTTON_TYPES.ALGORITHM) {
-        buttons[BUTTON_MODES.ALGORITHM.CURRENT].action();
+    if (selectedButton.type === BUTTON_TYPES.ALGORITHMS) {
+        buttons[BUTTONS.ALGORITHMS.CURRENT].action();
     }
 };
 
@@ -99,8 +99,8 @@ const handleMapClick = (board) => {
 
     if (isOutOfBounds(width, height, { x, y })) return;
 
-    buttons[BUTTON_MODES.OPTION.CURRENT].action(x, y);
-    ALGORITHMS[BUTTON_MODES.ALGORITHM.CURRENT]?.(board);
+    buttons[BUTTONS.OPTIONS.CURRENT].action(x, y);
+    ALGORITHMS[BUTTONS.ALGORITHMS.CURRENT]?.(board);
     reassignEndpoints(map, start, end);
 };
 

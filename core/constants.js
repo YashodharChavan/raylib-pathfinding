@@ -16,19 +16,19 @@ const DIRECTIONS = [
 ];
 
 const BUTTON_TYPES = {
-    OPTION: "OPTION",
-    ALGORITHM: "ALGORITHM",
+    OPTIONS: "OPTIONS",
+    ALGORITHMS: "ALGORITHMS",
 };
 
-const BUTTON_MODES = {
-    [BUTTON_TYPES.OPTION]: {
+const BUTTONS = {
+    [BUTTON_TYPES.OPTIONS]: {
         CURRENT: "START",
         START: "START",
         END: "END",
         WALL: "WALL",
         RESTART: "RESTART",
     },
-    [BUTTON_TYPES.ALGORITHM]: {
+    [BUTTON_TYPES.ALGORITHMS]: {
         CURRENT: "NONE",
         A_STAR: "A_STAR",
         DFS: "DFS",
@@ -39,11 +39,11 @@ const BUTTON_MODES = {
 
 const COLORS = {
     BGCOLOR: { r: 15, g: 23, b: 42, a: 255 },
-    [BUTTON_TYPES.ALGORITHM]: {
+    [BUTTON_TYPES.ALGORITHMS]: {
         CURRENT: r.PURPLE,
         OTHER: r.DARKGRAY,
     },
-    [BUTTON_TYPES.OPTION]: {
+    [BUTTON_TYPES.OPTIONS]: {
         CURRENT: r.GOLD,
         OTHER: r.GRAY,
     },
@@ -79,7 +79,7 @@ module.exports = {
     END,
     DIRECTIONS,
     BUTTON_TYPES,
-    BUTTON_MODES,
+    BUTTONS,
     COLORS,
     CELL_TYPES,
     PALETTE,
