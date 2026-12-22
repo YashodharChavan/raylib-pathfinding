@@ -26,6 +26,10 @@ const buttonCreator = (board) => {
     const baseY = height * (cellSize + 1) + 2 * padding;
 
     const buttons = {};
+    const selected = {
+        [BUTTON_TYPES.OPTIONS]: null,
+        [BUTTON_TYPES.ALGORITHMS]: null,
+    };
     return {
         buttons,
         create: function (name, type, row, col, action) {
@@ -39,6 +43,16 @@ const buttonCreator = (board) => {
                 type,
                 action,
             };
+        },
+        select: function (button) {
+            if (selected[button.type]) {
+                selected[button.type].selected = false;
+            }
+            selected[button.type] = button;
+            button.selected = true;
+        },
+        getSelected: function (type) {
+            return selected[type];
         },
     };
 };
@@ -84,15 +98,15 @@ const createAlgorithmsButton = (board, creator, ALGORITHMS) => {
 };
 
 const createButtons = (board, ALGORITHMS) => {
-    const { buttons, create } = buttonCreator(board);
+    const { buttons, create, select, getSelected } = buttonCreator(board);
 
     createOptionsButton(board, create);
     createAlgorithmsButton(board, create, ALGORITHMS);
 
-    return buttons;
+    return { buttons, select, getSelected };
 };
 
-const drawButtons = (buttons) => {
+const drawButtons = ({ buttons }) => {
     const fontSize = 18;
     Object.keys(buttons).forEach((key) => {
         const button = buttons[key];

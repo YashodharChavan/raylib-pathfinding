@@ -27,7 +27,7 @@ const ALGORITHMS = {
 const handleOptionClick = (board) => {
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
 
-    const { buttons } = board;
+    const { buttons, select } = board.buttons;
     const mousePos = r.GetMousePosition();
 
     const selectedKey = Object.keys(buttons).find((key) =>
@@ -41,14 +41,11 @@ const handleOptionClick = (board) => {
         selectedButton.action();
         return;
     }
-    BUTTONS[selectedButton.type].CURRENT = selectedButton.text;
 
-    buttons[BUTTON_SELECTION.CURRENT]?.selected = false;
-    BUTTON_SELECTION.CURRENT = selectedButton.text;
-    buttons[BUTTON_SELECTION.CURRENT]?.selected = true;
+    select(selectedButton);
 
     if (selectedButton.type === BUTTON_TYPES.ALGORITHMS) {
-        buttons[BUTTONS.ALGORITHMS.CURRENT].action();
+        selectedButton.action();
     }
 };
 
@@ -91,9 +88,9 @@ const drawMap = (board) => {
 };
 
 const handleMapClick = (board) => {
-    const { cellSize, padding, width, height, buttons, start, end, map } =
-        board;
+    const { cellSize, padding, width, height, start, end, map } = board;
 
+    const { getSelected } = board.buttons;
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
     const mouseX = r.GetMouseX();
     const mouseY = r.GetMouseY();
@@ -104,8 +101,9 @@ const handleMapClick = (board) => {
 
     if (isOutOfBounds(width, height, { x, y })) return;
 
-    buttons[BUTTONS.OPTIONS.CURRENT].action(x, y);
-    ALGORITHMS[BUTTONS.ALGORITHMS.CURRENT]?.(board);
+    getSelected(BUTTON_TYPES.OPTIONS)?.action(x, y);
+    getSelected(BUTTON_TYPES.ALGORITHMS)?.action(board);
+
     reassignEndpoints(map, start, end);
 };
 
