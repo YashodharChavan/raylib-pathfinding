@@ -18,16 +18,16 @@ const calcScreenDimensions = (config) => {
     };
 };
 
-const isEmpty = (object) => {
-    return Object.keys(object).length === 0;
-};
-
 const isPointNotSet = (point) => {
     return !point.isSet;
 };
 
-const isOutOfBounds = (width, height, point) => {
-    return point.x < 0 || point.x >= width || point.y < 0 || point.y >= height;
+const initializeBoundsCheck = ({ width, height }) => {
+    return function (point) {
+        return (
+            point.x < 0 || point.x >= width || point.y < 0 || point.y >= height
+        );
+    };
 };
 
 const clearBoardExceptWalls = (map) => {
@@ -61,9 +61,8 @@ module.exports = {
     createMap,
     areEqual,
     calcScreenDimensions,
-    isEmpty,
     isPointNotSet,
-    isOutOfBounds,
+    initializeBoundsCheck,
     clearBoardExceptWalls,
     isPresent,
     reassignEndpoints,

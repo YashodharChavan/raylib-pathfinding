@@ -47,24 +47,14 @@ const COLORS = {
     },
 };
 
-const CELL_TYPES = {
-    [WALL]: { square: r.BLACK, info: "Wall" },
-    [EMPTY]: { square: r.WHITE, info: "Empty" },
-    [OPEN]: { square: r.GREEN, info: "Open" },
-    [CLOSED]: { square: r.RED, info: "Closed" },
-    [PATH]: { square: r.PURPLE, info: "Path" },
-    [START]: { square: r.DARKGREEN, info: "Start" },
-    [END]: { square: r.GOLD, info: "End" },
-};
-
 const PALETTE = {
-    [WALL]: r.BLACK,
-    [EMPTY]: r.WHITE,
-    [OPEN]: r.GREEN,
-    [CLOSED]: r.RED,
-    [PATH]: r.PURPLE,
-    [START]: r.DARKGREEN,
-    [END]: r.GOLD,
+    [WALL]: { color: r.BLACK, info: "Wall" },
+    [EMPTY]: { color: r.WHITE, info: "Empty" },
+    [OPEN]: { color: r.GREEN, info: "Open" },
+    [CLOSED]: { color: r.RED, info: "Closed" },
+    [PATH]: { color: r.PURPLE, info: "Path" },
+    [START]: { color: r.DARKGREEN, info: "Start" },
+    [END]: { color: r.GOLD, info: "End" },
 };
 
 module.exports = {
@@ -79,6 +69,5 @@ module.exports = {
     BUTTON_TYPES,
     BUTTONS,
     COLORS,
-    CELL_TYPES,
     PALETTE,
 };

@@ -13,7 +13,7 @@ const manhattanDistance = (end) => {
     };
 };
 
-const initNeighbors = (width, height) => {
+const initNeighbors = (board) => {
     return function (currentNode, parentIdx, g) {
         const neighbors = [];
         for (const direction of DIRECTIONS) {
@@ -22,7 +22,7 @@ const initNeighbors = (width, height) => {
                 y: currentNode.y + direction.y,
             };
 
-            if (isOutOfBounds(width, height, nextCoords)) continue;
+            if (board.isOutOfBounds(nextCoords)) continue;
 
             neighbors.push({
                 ...nextCoords,
@@ -35,10 +35,10 @@ const initNeighbors = (width, height) => {
 };
 
 const DFS = (board, point = board.start, visited = createMap(board, false)) => {
-    const { map, start, end, width, height } = board;
+    const { map, start, end } = board;
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
-    if (isOutOfBounds(width, height, point)) return false;
+    if (board.isOutOfBounds(point)) return false;
     if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
         return false;
     if (areEqual(point, end)) return true;
@@ -60,7 +60,7 @@ const DFS = (board, point = board.start, visited = createMap(board, false)) => {
 };
 
 const BFS = (board, visited = createMap(board, false)) => {
-    const { map, start, end, width, height } = board;
+    const { map, start, end } = board;
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
     const queue = [start];
@@ -69,7 +69,7 @@ const BFS = (board, visited = createMap(board, false)) => {
     while (queue.length > 0) {
         let point = queue[queueIdx++];
         if (!point) break;
-        if (isOutOfBounds(width, height, point)) continue;
+        if (board.isOutOfBounds(point)) continue;
         if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
             continue;
 
@@ -101,7 +101,7 @@ const shortestPath = (board, heuristic) => {
     const { map, start, end, width, height } = board;
     const openList = [];
     const closedList = [];
-    const findNeighbors = initNeighbors(width, height);
+    const findNeighbors = initNeighbors(board);
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
 

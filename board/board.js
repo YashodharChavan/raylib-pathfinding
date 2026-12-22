@@ -1,8 +1,8 @@
 const r = require("raylib");
 const {
     createMap,
-    isOutOfBounds,
     reassignEndpoints,
+    initializeBoundsCheck,
 } = require("../core/utils");
 const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
@@ -13,7 +13,6 @@ const {
     BUTTON_TYPES,
     BUTTONS,
     COLORS,
-    CELL_TYPES,
 } = require("../core/constants");
 
 const ALGORITHMS = {
@@ -58,10 +57,10 @@ const drawLegend = (board) => {
     let x = padding;
     const y = height * (cellSize + 5) + 2 * padding - 22;
 
-    Object.values(CELL_TYPES).forEach(({ square, info }) => {
+    Object.values(PALETTE).forEach(({ color, info }) => {
         const textWidth = r.MeasureText(info, fontSize);
 
-        r.DrawRectangle(x, y, squareSize, squareSize, square);
+        r.DrawRectangle(x, y, squareSize, squareSize, color);
         r.DrawText(info, x + squareSize + 5, y, fontSize, r.WHITE);
 
         x += squareSize + 5 + textWidth + gap;
@@ -79,7 +78,7 @@ const drawMap = (board) => {
                 width: cellSize,
                 height: cellSize,
             };
-            const color = PALETTE[map[y]?.[x] ?? EMPTY];
+            const color = PALETTE[map[y]?.[x] ?? EMPTY].color;
 
             r.DrawRectangleRec(rect, color);
         }
@@ -99,7 +98,7 @@ const handleMapClick = (board) => {
     const x = Math.floor((mouseX - padding) / spacing);
     const y = Math.floor((mouseY - padding) / spacing);
 
-    if (isOutOfBounds(width, height, { x, y })) return;
+    if (board.isOutOfBounds({ x, y })) return;
 
     getSelected(BUTTON_TYPES.OPTIONS)?.action(x, y);
     getSelected(BUTTON_TYPES.ALGORITHMS)?.action(board);
@@ -108,11 +107,12 @@ const handleMapClick = (board) => {
 };
 
 const draw = function (board) {
+    const { buttonManager } = board;
     r.BeginDrawing();
     r.ClearBackground(COLORS.BGCOLOR);
 
     drawMap(board);
-    drawButtons(board.buttonManager);
+    drawButtons(buttonManager);
     drawLegend(board);
 
     r.EndDrawing();
@@ -136,6 +136,7 @@ const create = function () {
 
     board.map = createMap(board);
     board.buttonManager = initializeBoardButtons(board, ALGORITHMS);
+    board.isOutOfBounds = initializeBoundsCheck(board);
 
     return {
         ...board,
