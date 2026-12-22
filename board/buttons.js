@@ -17,7 +17,7 @@ const {
     setEndpoint,
 } = require("../core/utils");
 
-const buttonCreator = (board) => {
+const buttonManager = (board) => {
     const { padding, height, width, cellSize } = board;
 
     const buttonWidth = (width * (cellSize + 1) - 3 * padding) / 4;
@@ -44,6 +44,7 @@ const buttonCreator = (board) => {
                 action,
             };
         },
+
         select: function (button) {
             if (selected[button.type]) {
                 selected[button.type].selected = false;
@@ -51,13 +52,20 @@ const buttonCreator = (board) => {
             selected[button.type] = button;
             button.selected = true;
         },
+
         getSelected: function (type) {
             return selected[type];
+        },
+
+        unselect: function (type) {
+            if (!selected[type]) return;
+            selected[type].selected = false;
+            selected[type] = null;
         },
     };
 };
 
-const createOptionsButton = (board, creator) => {
+const createOptionsButton = (board, create, unselect) => {
     const { start, end, map } = board;
 
     const OPTION_ACTIONS = {
@@ -76,19 +84,21 @@ const createOptionsButton = (board, creator) => {
             start.isSet = false;
             end.isSet = false;
             map.forEach((row) => row.fill(EMPTY));
+            unselect(BUTTON_TYPES.OPTIONS);
+            unselect(BUTTON_TYPES.ALGORITHMS);
         },
     };
 
     Object.entries(OPTION_ACTIONS).forEach(([name, action], col) => {
-        creator(name, BUTTON_TYPES.OPTIONS, 0, col, action);
+        create(name, BUTTON_TYPES.OPTIONS, 0, col, action);
     });
 };
 
-const createAlgorithmsButton = (board, creator, ALGORITHMS) => {
+const createAlgorithmsButton = (board, create, algorithms) => {
     const { map, start, end } = board;
 
-    Object.entries(ALGORITHMS).forEach(([name, algorithm], col) => {
-        creator(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {
+    Object.entries(algorithms).forEach(([name, algorithm], col) => {
+        create(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {
             BUTTONS.ALGORITHMS.CURRENT = name;
             clearBoardExceptWalls(map);
             algorithm(board);
@@ -97,11 +107,12 @@ const createAlgorithmsButton = (board, creator, ALGORITHMS) => {
     });
 };
 
-const createButtons = (board, ALGORITHMS) => {
-    const { buttons, create, select, getSelected } = buttonCreator(board);
+const initializeBoardButtons = (board, algorithms) => {
+    const { buttons, create, select, getSelected, unselect } =
+        buttonManager(board);
 
-    createOptionsButton(board, create);
-    createAlgorithmsButton(board, create, ALGORITHMS);
+    createOptionsButton(board, create, unselect);
+    createAlgorithmsButton(board, create, algorithms);
 
     return { buttons, select, getSelected };
 };
@@ -122,7 +133,7 @@ const drawButtons = ({ buttons }) => {
         const textY = button.y + (button.height - dimensions.y) / 2;
 
         const color = button.selected
-            ? COLORS[button.type].CURRENT
+            ? COLORS[button.type].SELECTED
             : COLORS[button.type].OTHER;
 
         r.DrawRectangleRec(button, color);
@@ -131,6 +142,6 @@ const drawButtons = ({ buttons }) => {
 };
 
 module.exports = {
-    createButtons,
+    initializeBoardButtons,
     drawButtons,
 };

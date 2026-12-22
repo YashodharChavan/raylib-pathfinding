@@ -4,7 +4,7 @@ const {
     isOutOfBounds,
     reassignEndpoints,
 } = require("../core/utils");
-const { createButtons, drawButtons } = require("./buttons");
+const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 
 const {
@@ -14,7 +14,6 @@ const {
     BUTTONS,
     COLORS,
     CELL_TYPES,
-    BUTTON_SELECTION,
 } = require("../core/constants");
 
 const ALGORITHMS = {
@@ -24,10 +23,10 @@ const ALGORITHMS = {
     [BUTTONS.ALGORITHMS.DIJKSTRAS]: Dijkstras,
 };
 
-const handleOptionClick = (board) => {
+const handleButtonClick = (board) => {
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
 
-    const { buttons, select } = board.buttons;
+    const { buttons, select } = board.buttonManager;
     const mousePos = r.GetMousePosition();
 
     const selectedKey = Object.keys(buttons).find((key) =>
@@ -88,9 +87,10 @@ const drawMap = (board) => {
 };
 
 const handleMapClick = (board) => {
-    const { cellSize, padding, width, height, start, end, map } = board;
+    const { cellSize, padding, width, height, start, end, map, buttonManager } =
+        board;
+    const { getSelected } = buttonManager;
 
-    const { getSelected } = board.buttons;
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
     const mouseX = r.GetMouseX();
     const mouseY = r.GetMouseY();
@@ -112,14 +112,14 @@ const draw = function (board) {
     r.ClearBackground(COLORS.BGCOLOR);
 
     drawMap(board);
-    drawButtons(board.buttons);
+    drawButtons(board.buttonManager);
     drawLegend(board);
 
     r.EndDrawing();
 };
 
 const update = function (board) {
-    handleOptionClick(board);
+    handleButtonClick(board);
     handleMapClick(board);
 };
 
@@ -135,7 +135,7 @@ const create = function () {
     };
 
     board.map = createMap(board);
-    board.buttons = createButtons(board, ALGORITHMS);
+    board.buttonManager = initializeBoardButtons(board, ALGORITHMS);
 
     return {
         ...board,

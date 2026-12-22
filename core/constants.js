@@ -22,14 +22,12 @@ const BUTTON_TYPES = {
 
 const BUTTONS = {
     [BUTTON_TYPES.OPTIONS]: {
-        CURRENT: "START",
         START: "START",
         END: "END",
         WALL: "WALL",
         RESTART: "RESTART",
     },
     [BUTTON_TYPES.ALGORITHMS]: {
-        CURRENT: "NONE",
         A_STAR: "A_STAR",
         DFS: "DFS",
         BFS: "BFS",
@@ -40,11 +38,11 @@ const BUTTONS = {
 const COLORS = {
     BGCOLOR: { r: 15, g: 23, b: 42, a: 255 },
     [BUTTON_TYPES.ALGORITHMS]: {
-        CURRENT: r.PURPLE,
+        SELECTED: r.PURPLE,
         OTHER: r.DARKGRAY,
     },
     [BUTTON_TYPES.OPTIONS]: {
-        CURRENT: r.GOLD,
+        SELECTED: r.GOLD,
         OTHER: r.GRAY,
     },
 };
@@ -69,11 +67,6 @@ const PALETTE = {
     [END]: r.GOLD,
 };
 
-const BUTTON_SELECTION = {
-    [BUTTON_TYPES.OPTIONS]: "NONE",
-    [BUTTON_TYPES.ALGORITHMS]: "NONE",
-};
-
 module.exports = {
     WALL,
     EMPTY,
@@ -88,5 +81,4 @@ module.exports = {
     COLORS,
     CELL_TYPES,
     PALETTE,
-    BUTTON_SELECTION,
 };
