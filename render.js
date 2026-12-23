@@ -1,6 +1,6 @@
 const r = require("raylib");
 const { calcScreenDimensions } = require("./core/utils");
-const { create } = require("./board/board");
+const { create } = require("./components/board");
 
 const setup = function () {
     const board = create();

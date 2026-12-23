@@ -1,11 +1,5 @@
-const {
-    areEqual,
-    isPointNotSet,
-    createMap,
-    isOutOfBounds,
-    isPresent,
-} = require("./utils");
-const { WALL, EMPTY, OPEN, CLOSED, PATH, DIRECTIONS } = require("./constants");
+const { areEqual, isPointNotSet, createMap, isPresent } = require("./utils");
+const { STATE, DIRECTIONS } = require("./constants");
 
 const manhattanDistance = (end) => {
     return function (point) {
@@ -39,11 +33,11 @@ const DFS = (board, point = board.start, visited = createMap(board, false)) => {
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
     if (board.isOutOfBounds(point)) return false;
-    if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
+    if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
         return false;
     if (areEqual(point, end)) return true;
 
-    map[point.y][point.x] = PATH;
+    map[point.y][point.x] = STATE.PATH;
     visited[point.y][point.x] = true;
 
     for (const direction of DIRECTIONS) {
@@ -55,7 +49,7 @@ const DFS = (board, point = board.start, visited = createMap(board, false)) => {
         const next = DFS(board, nextPoint, visited);
         if (next) return true;
     }
-    map[point.y][point.x] = EMPTY;
+    map[point.y][point.x] = STATE.EMPTY;
     return false;
 };
 
@@ -70,19 +64,19 @@ const BFS = (board, visited = createMap(board, false)) => {
         let point = queue[queueIdx++];
         if (!point) break;
         if (board.isOutOfBounds(point)) continue;
-        if (visited[point.y][point.x] || map[point.y][point.x] === WALL)
+        if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
             continue;
 
         if (areEqual(point, end)) {
             while (!areEqual(point, start)) {
-                map[point.y][point.x] = PATH;
+                map[point.y][point.x] = STATE.PATH;
                 if (point.parent === 0) break;
                 point = queue[point.parent];
             }
 
             return;
         }
-        map[point.y][point.x] = CLOSED;
+        map[point.y][point.x] = STATE.CLOSED;
 
         visited[point.y][point.x] = true;
         for (const direction of DIRECTIONS) {
@@ -112,13 +106,13 @@ const shortestPath = (board, heuristic) => {
         const currentNode = openList.shift();
 
         closedList.push(currentNode);
-        map[currentNode.y][currentNode.x] = CLOSED;
+        map[currentNode.y][currentNode.x] = STATE.CLOSED;
 
         if (areEqual(currentNode, end)) {
             let current = currentNode;
 
             while (!areEqual(current, start)) {
-                map[current.y][current.x] = PATH;
+                map[current.y][current.x] = STATE.PATH;
                 current = closedList[current.parent];
             }
             return;
@@ -130,7 +124,7 @@ const shortestPath = (board, heuristic) => {
         for (const neighbor of neighbors) {
             if (
                 isPresent(closedList, neighbor) ||
-                map[neighbor.y][neighbor.x] === WALL
+                map[neighbor.y][neighbor.x] === STATE.WALL
             )
                 continue;
 
@@ -138,7 +132,7 @@ const shortestPath = (board, heuristic) => {
 
             if (!isPresent(openList, neighbor)) {
                 openList.push(neighbor);
-                map[neighbor.y][neighbor.x] = OPEN;
+                map[neighbor.y][neighbor.x] = STATE.OPEN;
                 continue;
             }
 

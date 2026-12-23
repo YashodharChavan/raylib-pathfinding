@@ -1,12 +1,14 @@
 const r = require("raylib");
 
-const WALL = 0;
-const EMPTY = 1;
-const OPEN = 2;
-const CLOSED = 3;
-const PATH = 4;
-const START = 5;
-const END = 6;
+const STATE = {
+    WALL: 0,
+    EMPTY: 1,
+    OPEN: 2,
+    CLOSED: 3,
+    PATH: 4,
+    START: 5,
+    END: 6,
+};
 
 const DIRECTIONS = [
     { x: 1, y: 0 },
@@ -20,19 +22,18 @@ const BUTTON_TYPES = {
     ALGORITHMS: "ALGORITHMS",
 };
 
-const BUTTONS = {
-    [BUTTON_TYPES.OPTIONS]: {
-        START: "START",
-        END: "END",
-        WALL: "WALL",
-        RESTART: "RESTART",
-    },
-    [BUTTON_TYPES.ALGORITHMS]: {
-        A_STAR: "A_STAR",
-        DFS: "DFS",
-        BFS: "BFS",
-        DIJKSTRAS: "DIJKSTRAS",
-    },
+const OPTIONS = {
+    START: "START",
+    END: "END",
+    WALL: "WALL",
+    RESTART: "RESTART",
+};
+
+const ALGORITHMS = {
+    A_STAR: "A_STAR",
+    DFS: "DFS",
+    BFS: "BFS",
+    DIJKSTRAS: "DIJKSTRAS",
 };
 
 const COLORS = {
@@ -48,26 +49,21 @@ const COLORS = {
 };
 
 const PALETTE = {
-    [WALL]: { color: r.BLACK, info: "Wall" },
-    [EMPTY]: { color: r.WHITE, info: "Empty" },
-    [OPEN]: { color: r.GREEN, info: "Open" },
-    [CLOSED]: { color: r.RED, info: "Closed" },
-    [PATH]: { color: r.PURPLE, info: "Path" },
-    [START]: { color: r.DARKGREEN, info: "Start" },
-    [END]: { color: r.GOLD, info: "End" },
+    [STATE.WALL]: { color: r.BLACK, info: "Wall" },
+    [STATE.EMPTY]: { color: r.WHITE, info: "Empty" },
+    [STATE.OPEN]: { color: r.GREEN, info: "Open" },
+    [STATE.CLOSED]: { color: r.RED, info: "Closed" },
+    [STATE.PATH]: { color: r.PURPLE, info: "Path" },
+    [STATE.START]: { color: r.DARKGREEN, info: "Start" },
+    [STATE.END]: { color: r.GOLD, info: "End" },
 };
 
 module.exports = {
-    WALL,
-    EMPTY,
-    OPEN,
-    CLOSED,
-    PATH,
-    START,
-    END,
+    STATE,
     DIRECTIONS,
     BUTTON_TYPES,
-    BUTTONS,
+    OPTIONS,
+    ALGORITHMS,
     COLORS,
     PALETTE,
 };

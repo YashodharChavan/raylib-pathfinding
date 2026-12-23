@@ -6,20 +6,20 @@ const {
 } = require("../core/utils");
 const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
-
 const {
-    EMPTY,
+    STATE,
     PALETTE,
     BUTTON_TYPES,
-    BUTTONS,
+    ALGORITHMS,
     COLORS,
+    OPTIONS,
 } = require("../core/constants");
 
-const ALGORITHMS = {
-    [BUTTONS.ALGORITHMS.DFS]: DFS,
-    [BUTTONS.ALGORITHMS.BFS]: BFS,
-    [BUTTONS.ALGORITHMS.A_STAR]: AStar,
-    [BUTTONS.ALGORITHMS.DIJKSTRAS]: Dijkstras,
+const PATHFINDING_ALGORITHMS = {
+    [ALGORITHMS.DFS]: DFS,
+    [ALGORITHMS.BFS]: BFS,
+    [ALGORITHMS.A_STAR]: AStar,
+    [ALGORITHMS.DIJKSTRAS]: Dijkstras,
 };
 
 const handleButtonClick = (board) => {
@@ -35,7 +35,7 @@ const handleButtonClick = (board) => {
     if (!selectedKey) return;
     const selectedButton = buttons[selectedKey];
 
-    if (selectedButton.text === BUTTONS.OPTIONS.RESTART) {
+    if (selectedButton.text === OPTIONS.RESTART) {
         selectedButton.action();
         return;
     }
@@ -78,7 +78,7 @@ const drawMap = (board) => {
                 width: cellSize,
                 height: cellSize,
             };
-            const color = PALETTE[map[y]?.[x] ?? EMPTY].color;
+            const color = PALETTE[map[y]?.[x] ?? STATE.EMPTY].color;
 
             r.DrawRectangleRec(rect, color);
         }
@@ -86,8 +86,7 @@ const drawMap = (board) => {
 };
 
 const handleMapClick = (board) => {
-    const { cellSize, padding, width, height, start, end, map, buttonManager } =
-        board;
+    const { cellSize, padding, start, end, map, buttonManager } = board;
     const { getSelected } = buttonManager;
 
     if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
@@ -135,7 +134,7 @@ const create = function () {
     };
 
     board.map = createMap(board);
-    board.buttonManager = initializeBoardButtons(board, ALGORITHMS);
+    board.buttonManager = initializeBoardButtons(board, PATHFINDING_ALGORITHMS);
     board.isOutOfBounds = initializeBoundsCheck(board);
 
     return {

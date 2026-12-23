@@ -1,14 +1,6 @@
 const r = require("raylib");
 
-const {
-    WALL,
-    EMPTY,
-    START,
-    END,
-    BUTTONS,
-    BUTTON_TYPES,
-    COLORS,
-} = require("../core/constants");
+const { STATE, OPTIONS, BUTTON_TYPES, COLORS } = require("../core/constants");
 
 const {
     clearBoardExceptWalls,
@@ -39,53 +31,50 @@ const buttonManager = (board) => {
                 width: buttonWidth,
                 height: buttonHeight,
                 text: name,
-                selected: false,
                 type,
                 action,
             };
         },
 
         select: function (button) {
-            if (selected[button.type]) {
-                selected[button.type].selected = false;
-            }
-            selected[button.type] = button;
-            button.selected = true;
+            selected[button.type] = button.text;
         },
 
         getSelected: function (type) {
-            return selected[type];
+            return buttons[selected[type]];
         },
 
-        unselect: function (type) {
-            if (!selected[type]) return;
-            selected[type].selected = false;
+        reset: function (type) {
             selected[type] = null;
+        },
+
+        isSelected: function (button) {
+            return button.text === selected[button.type];
         },
     };
 };
 
-const createOptionsButton = (board, create, unselect) => {
+const createOptionsButton = (board, create, reset) => {
     const { start, end, map } = board;
 
     const OPTION_ACTIONS = {
-        [BUTTONS.OPTIONS.START]: function (x, y) {
-            setEndpoint(map, x, y, start, end, START);
+        [OPTIONS.START]: function (x, y) {
+            setEndpoint(map, x, y, start, end, STATE.START);
         },
-        [BUTTONS.OPTIONS.END]: function (x, y) {
-            setEndpoint(map, x, y, end, start, END);
+        [OPTIONS.END]: function (x, y) {
+            setEndpoint(map, x, y, end, start, STATE.END);
         },
-        [BUTTONS.OPTIONS.WALL]: function (x, y) {
+        [OPTIONS.WALL]: function (x, y) {
             if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
             clearBoardExceptWalls(map);
-            map[y][x] = map[y][x] !== WALL ? WALL : EMPTY;
+            map[y][x] = map[y][x] !== STATE.WALL ? STATE.WALL : STATE.EMPTY;
         },
-        [BUTTONS.OPTIONS.RESTART]: function () {
+        [OPTIONS.RESTART]: function () {
             start.isSet = false;
             end.isSet = false;
-            map.forEach((row) => row.fill(EMPTY));
-            unselect(BUTTON_TYPES.OPTIONS);
-            unselect(BUTTON_TYPES.ALGORITHMS);
+            map.forEach((row) => row.fill(STATE.EMPTY));
+            reset(BUTTON_TYPES.OPTIONS);
+            reset(BUTTON_TYPES.ALGORITHMS);
         },
     };
 
@@ -99,7 +88,6 @@ const createAlgorithmsButton = (board, create, algorithms) => {
 
     Object.entries(algorithms).forEach(([name, algorithm], col) => {
         create(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {
-            BUTTONS.ALGORITHMS.CURRENT = name;
             clearBoardExceptWalls(map);
             algorithm(board);
             reassignEndpoints(map, start, end);
@@ -108,17 +96,18 @@ const createAlgorithmsButton = (board, create, algorithms) => {
 };
 
 const initializeBoardButtons = (board, algorithms) => {
-    const { buttons, create, select, getSelected, unselect } =
+    const { buttons, create, select, getSelected, reset, isSelected } =
         buttonManager(board);
 
-    createOptionsButton(board, create, unselect);
+    createOptionsButton(board, create, reset);
     createAlgorithmsButton(board, create, algorithms);
-
-    return { buttons, select, getSelected };
+    return { buttons, select, getSelected, isSelected };
 };
 
-const drawButtons = ({ buttons }) => {
+const drawButtons = (buttonManager) => {
+    const { buttons, isSelected } = buttonManager;
     const fontSize = 18;
+
     Object.keys(buttons).forEach((key) => {
         const button = buttons[key];
         const text = button.text;
@@ -132,7 +121,7 @@ const drawButtons = ({ buttons }) => {
         const textX = button.x + (button.width - dimensions.x) / 2;
         const textY = button.y + (button.height - dimensions.y) / 2;
 
-        const color = button.selected
+        const color = isSelected(button)
             ? COLORS[button.type].SELECTED
             : COLORS[button.type].OTHER;
 
