@@ -1,4 +1,4 @@
-const { STATE } = require("./constants");
+const { STATE, LEGEND_SELECTIONS } = require("./constants");
 
 const createMap = ({ width, height }, initial = 1) =>
     Array.from({ length: height }, () =>
@@ -49,12 +49,18 @@ const reassignEndpoints = (map, start, end) => {
     map[end.y][end.x] = STATE.END;
 };
 
-const setEndpoint = function (map, x, y, pointA, pointB, assign) {
+const setEndpoint = (map, x, y, pointA, pointB, assign) => {
     if (map[y][x] === STATE.WALL || areEqual({ x, y }, pointB)) return;
     clearBoardExceptWalls(map);
 
     Object.assign(pointA, { x, y, isSet: true });
     map[y][x] = assign;
+};
+
+const resetLegendSelections = () => {
+    Object.entries(LEGEND_SELECTIONS).forEach(([key, value]) => {
+        LEGEND_SELECTIONS[key] = false;
+    });
 };
 
 module.exports = {
@@ -67,4 +73,5 @@ module.exports = {
     isPresent,
     reassignEndpoints,
     setEndpoint,
+    resetLegendSelections,
 };

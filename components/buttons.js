@@ -7,6 +7,7 @@ const {
     areEqual,
     reassignEndpoints,
     setEndpoint,
+    resetLegendSelections,
 } = require("../core/utils");
 
 const buttonManager = (board) => {
@@ -75,6 +76,7 @@ const createOptionsButton = (board, create, reset) => {
             map.forEach((row) => row.fill(STATE.EMPTY));
             reset(BUTTON_TYPES.OPTIONS);
             reset(BUTTON_TYPES.ALGORITHMS);
+            resetLegendSelections();
         },
     };
 
