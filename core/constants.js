@@ -48,6 +48,26 @@ const COLORS = {
     },
 };
 
+const STATE_BY_LABEL = {
+    Wall: STATE.WALL,
+    Empty: STATE.EMPTY,
+    Open: STATE.OPEN,
+    Closed: STATE.CLOSED,
+    Path: STATE.PATH,
+    Start: STATE.START,
+    End: STATE.END,
+};
+
+const LEGEND_SELECTIONS = {
+    [STATE.WALL]: false,
+    [STATE.EMPTY]: false,
+    [STATE.OPEN]: false,
+    [STATE.CLOSED]: false,
+    [STATE.PATH]: false,
+    [STATE.START]: false,
+    [STATE.END]: false,
+};
+
 const PALETTE = {
     [STATE.WALL]: { color: r.BLACK, info: "Wall" },
     [STATE.EMPTY]: { color: r.WHITE, info: "Empty" },
@@ -66,4 +86,6 @@ module.exports = {
     ALGORITHMS,
     COLORS,
     PALETTE,
+    STATE_BY_LABEL,
+    LEGEND_SELECTIONS,
 };

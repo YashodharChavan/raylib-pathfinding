@@ -7,12 +7,13 @@ const {
 const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 const {
-    STATE,
     PALETTE,
     BUTTON_TYPES,
     ALGORITHMS,
     COLORS,
     OPTIONS,
+    STATE_BY_LABEL,
+    LEGEND_SELECTIONS,
 } = require("../core/constants");
 
 const PATHFINDING_ALGORITHMS = {
@@ -22,10 +23,90 @@ const PATHFINDING_ALGORITHMS = {
     [ALGORITHMS.DIJKSTRAS]: Dijkstras,
 };
 
-const handleButtonClick = (board) => {
-    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
+const createLegend = (board) => {
+    const legends = [];
 
-    const { buttons, select } = board.buttonManager;
+    const { padding, cellSize, height } = board;
+    const squareSize = 14;
+    const fontSize = 14;
+    const gap = 12;
+
+    let x = padding;
+    const y = height * (cellSize + 5) + 2 * padding - 22;
+
+    Object.values(PALETTE).forEach(({ color, info }) => {
+        const textWidth = r.MeasureText(info, fontSize);
+        legends.push({
+            container: {
+                x,
+                y,
+                width: squareSize + textWidth + gap,
+                height: squareSize,
+            },
+            indicator: {
+                x,
+                y,
+                width: squareSize,
+                height: squareSize,
+                color,
+            },
+            label: {
+                x: x + squareSize + 5,
+                y,
+                state: STATE_BY_LABEL[info],
+                legend: info,
+                fontSize,
+            },
+        });
+
+        x += squareSize + 5 + textWidth + gap;
+    });
+
+    return legends;
+};
+
+const drawLegends = ({ legends }) => {
+    legends.forEach(({ indicator, label }) => {
+        const color = LEGEND_SELECTIONS[label.state] ? r.RED : r.WHITE;
+
+        r.DrawRectangleRec(indicator, indicator.color);
+        r.DrawText(label.legend, label.x, label.y, label.fontSize, color);
+    });
+};
+
+const drawMap = (board) => {
+    const { cellSize, padding, map } = board;
+
+    for (let y = 0; y < board.height; y++) {
+        for (let x = 0; x < board.width; x++) {
+            const rect = {
+                x: x * (cellSize + 1) + padding,
+                y: y * (cellSize + 1) + padding,
+                width: cellSize,
+                height: cellSize,
+            };
+            const color = LEGEND_SELECTIONS[map[y][x]]
+                ? r.WHITE
+                : PALETTE[map[y][x]].color;
+
+            r.DrawRectangleRec(rect, color);
+        }
+    }
+};
+
+const handleLegendToggle = ({ legends }) => {
+    const mousePos = r.GetMousePosition();
+    const clickedLegend = legends.find(({ container }) =>
+        r.CheckCollisionPointRec(mousePos, container),
+    );
+    if (!clickedLegend) return;
+    const { state } = clickedLegend.label;
+
+    LEGEND_SELECTIONS[state] = !LEGEND_SELECTIONS[state];
+};
+
+const handleButtonClick = ({ buttonManager }) => {
+    const { buttons, select } = buttonManager;
     const mousePos = r.GetMousePosition();
 
     const selectedKey = Object.keys(buttons).find((key) =>
@@ -47,49 +128,10 @@ const handleButtonClick = (board) => {
     }
 };
 
-const drawLegend = (board) => {
-    const { padding, cellSize, height } = board;
-
-    const squareSize = 14;
-    const fontSize = 14;
-    const gap = 12;
-
-    let x = padding;
-    const y = height * (cellSize + 5) + 2 * padding - 22;
-
-    Object.values(PALETTE).forEach(({ color, info }) => {
-        const textWidth = r.MeasureText(info, fontSize);
-
-        r.DrawRectangle(x, y, squareSize, squareSize, color);
-        r.DrawText(info, x + squareSize + 5, y, fontSize, r.WHITE);
-
-        x += squareSize + 5 + textWidth + gap;
-    });
-};
-
-const drawMap = (board) => {
-    const { cellSize, padding, map } = board;
-
-    for (let y = 0; y < board.height; y++) {
-        for (let x = 0; x < board.width; x++) {
-            const rect = {
-                x: x * (cellSize + 1) + padding,
-                y: y * (cellSize + 1) + padding,
-                width: cellSize,
-                height: cellSize,
-            };
-            const color = PALETTE[map[y]?.[x] ?? STATE.EMPTY].color;
-
-            r.DrawRectangleRec(rect, color);
-        }
-    }
-};
-
 const handleMapClick = (board) => {
     const { cellSize, padding, start, end, map, buttonManager } = board;
     const { getSelected } = buttonManager;
 
-    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
     const mouseX = r.GetMouseX();
     const mouseY = r.GetMouseY();
     const spacing = cellSize + 1;
@@ -106,20 +148,21 @@ const handleMapClick = (board) => {
 };
 
 const draw = function (board) {
-    const { buttonManager } = board;
     r.BeginDrawing();
     r.ClearBackground(COLORS.BGCOLOR);
 
     drawMap(board);
-    drawButtons(buttonManager);
-    drawLegend(board);
+    drawButtons(board);
+    drawLegends(board);
 
     r.EndDrawing();
 };
 
 const update = function (board) {
+    if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
     handleButtonClick(board);
     handleMapClick(board);
+    handleLegendToggle(board);
 };
 
 const create = function () {
@@ -146,4 +189,5 @@ const create = function () {
 
 module.exports = {
     create,
+    createLegend,
 };

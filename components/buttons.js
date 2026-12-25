@@ -104,7 +104,7 @@ const initializeBoardButtons = (board, algorithms) => {
     return { buttons, select, getSelected, isSelected };
 };
 
-const drawButtons = (buttonManager) => {
+const drawButtons = ({ buttonManager }) => {
     const { buttons, isSelected } = buttonManager;
     const fontSize = 18;
 

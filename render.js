@@ -1,6 +1,6 @@
 const r = require("raylib");
 const { calcScreenDimensions } = require("./core/utils");
-const { create } = require("./components/board");
+const { create, createLegend } = require("./components/board");
 
 const setup = function () {
     const board = create();
@@ -13,6 +13,7 @@ const setup = function () {
         "PATHFINDING ALGORITHM VISUALIZATION",
     );
     r.SetTargetFPS(60);
+    board.legends = createLegend(board);
 
     return board;
 };
