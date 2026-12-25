@@ -5,6 +5,7 @@ const {
     initializeBoundsCheck,
 } = require("../core/utils");
 const { initializeBoardButtons, drawButtons } = require("./buttons");
+const { initializeLegends } = require("./legends");
 const { AStar, DFS, BFS, Dijkstras } = require("../core/algorithms");
 const {
     PALETTE,
@@ -12,7 +13,6 @@ const {
     ALGORITHMS,
     COLORS,
     OPTIONS,
-    STATE_BY_LABEL,
     LEGEND_SELECTIONS,
 } = require("../core/constants");
 
@@ -21,48 +21,6 @@ const PATHFINDING_ALGORITHMS = {
     [ALGORITHMS.BFS]: BFS,
     [ALGORITHMS.A_STAR]: AStar,
     [ALGORITHMS.DIJKSTRAS]: Dijkstras,
-};
-
-const createLegend = (board) => {
-    const legends = [];
-
-    const { padding, cellSize, height } = board;
-    const squareSize = 14;
-    const fontSize = 14;
-    const gap = 12;
-
-    let x = padding;
-    const y = height * (cellSize + 5) + 2 * padding - 22;
-
-    Object.values(PALETTE).forEach(({ color, info }) => {
-        const textWidth = r.MeasureText(info, fontSize);
-        legends.push({
-            container: {
-                x,
-                y,
-                width: squareSize + textWidth + gap,
-                height: squareSize,
-            },
-            indicator: {
-                x,
-                y,
-                width: squareSize,
-                height: squareSize,
-                color,
-            },
-            label: {
-                x: x + squareSize + 5,
-                y,
-                state: STATE_BY_LABEL[info],
-                legend: info,
-                fontSize,
-            },
-        });
-
-        x += squareSize + 5 + textWidth + gap;
-    });
-
-    return legends;
 };
 
 const drawLegends = ({ legends }) => {
@@ -165,12 +123,12 @@ const update = function (board) {
     handleLegendToggle(board);
 };
 
-const create = function () {
+const create = function ({ height, width, cellSize, padding }) {
     const board = {
-        height: 30,
-        width: 30,
-        cellSize: 20,
-        padding: 10,
+        height,
+        width,
+        cellSize,
+        padding,
 
         start: { isSet: false },
         end: { isSet: false },
@@ -179,6 +137,7 @@ const create = function () {
     board.map = createMap(board);
     board.buttonManager = initializeBoardButtons(board, PATHFINDING_ALGORITHMS);
     board.isOutOfBounds = initializeBoundsCheck(board);
+    board.legends = initializeLegends(board);
 
     return {
         ...board,
@@ -189,5 +148,4 @@ const create = function () {
 
 module.exports = {
     create,
-    createLegend,
 };

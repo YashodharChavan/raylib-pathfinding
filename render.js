@@ -1,10 +1,15 @@
 const r = require("raylib");
 const { calcScreenDimensions } = require("./core/utils");
-const { create, createLegend } = require("./components/board");
+const { create } = require("./components/board");
 
 const setup = function () {
-    const board = create();
-    const screen = calcScreenDimensions(board);
+    const config = {
+        height: 30,
+        width: 30,
+        cellSize: 20,
+        padding: 10,
+    };
+    const screen = calcScreenDimensions(config);
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(
@@ -13,9 +18,8 @@ const setup = function () {
         "PATHFINDING ALGORITHM VISUALIZATION",
     );
     r.SetTargetFPS(60);
-    board.legends = createLegend(board);
 
-    return board;
+    return create(config);
 };
 
 const isRunning = function () {
