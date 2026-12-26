@@ -58,35 +58,39 @@ const DFS = (board) => {
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
     const stack = [start];
-    let stackIdx = 0;
     const visited = createMap(board, false);
+    visited[start.y][start.x] = true;
 
-    while (stack.length >= stackIdx) {
-        let point = stack[stackIdx++];
+    while (stack.length > 0) {
+        let point = stack.pop();
 
         if (!point || board.isOutOfBounds(point)) continue;
-        if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
-            continue;
 
         if (areEqual(point, end)) {
             while (!areEqual(point, start)) {
                 map[point.y][point.x] = STATE.PATH;
-                point = stack[point.parent];
+                point = point.parent;
             }
             return true;
         }
 
         map[point.y][point.x] = STATE.CLOSED;
-        visited[point.y][point.x] = true;
 
         for (const direction of DIRECTIONS) {
             const nextPoint = {
                 x: point.x + direction.x,
                 y: point.y + direction.y,
-                parent: stackIdx - 1,
+                parent: point,
             };
 
-            stack.push(nextPoint);
+            if (
+                !board.isOutOfBounds(nextPoint) &&
+                !visited[nextPoint.y][nextPoint.x] &&
+                map[nextPoint.y][nextPoint.x] !== STATE.WALL
+            ) {
+                visited[nextPoint.y][nextPoint.x] = true;
+                stack.push(nextPoint);
+            }
         }
     }
 };
