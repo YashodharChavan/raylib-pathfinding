@@ -27,14 +27,21 @@ const initializeBoundsCheck = ({ width, height }) => {
     return point.x < 0 || point.x >= width || point.y < 0 || point.y >= height;
   };
 };
-
-const clearBoardExceptWalls = (map) => {
+const clearBoardExcept = (map, ...state) => {
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
-      if (map[y][x] === STATE.WALL) continue;
+      if (state.includes(map[y][x])) continue;
       map[y][x] = STATE.EMPTY;
     }
   }
+};
+
+const clearBoardExceptWalls = (map) => {
+  clearBoardExcept(map, STATE.WALL);
+};
+
+const clearBoardExceptEndpoints = (map) => {
+  clearBoardExcept(map, STATE.START, STATE.END);
 };
 
 const isPresent = (list, neighbor) => {
@@ -72,4 +79,5 @@ module.exports = {
   reassignEndpoints,
   setEndpoint,
   resetLegendSelections,
+  clearBoardExceptEndpoints,
 };

@@ -7,6 +7,13 @@ const manhattanDistance = (end) => {
   };
 };
 
+const safeAssign = (point, board, state) => {
+  const { map, start, end } = board;
+
+  if (areEqual(point, start) || areEqual(point, end)) return;
+  map[point.y][point.x] = state;
+};
+
 const initNeighbors = (board) => {
   return function (currentNode, parentIdx, g) {
     const neighbors = [];
@@ -51,10 +58,10 @@ const DFS = (board) => {
 
       if (areEqual(point, end)) {
         for (const frame of stack) {
-          map[frame.point.y][frame.point.x] = STATE.PATH;
+          safeAssign(frame.point, board, STATE.PATH);
         }
         completed = true;
-        return completed;
+        return;
       }
 
       if (current.directionIdx >= DIRECTIONS.length) {
@@ -78,8 +85,7 @@ const DFS = (board) => {
       }
 
       visited[nextPoint.y][nextPoint.x] = true;
-      if (!areEqual(nextPoint, start) || !areEqual(nextPoint, end))
-        map[nextPoint.y][nextPoint.x] = STATE.CLOSED;
+      safeAssign(nextPoint, board, STATE.CLOSED);
 
       stack.push({
         point: nextPoint,
@@ -110,15 +116,15 @@ const BFS = (board) => {
 
       if (areEqual(point, end)) {
         while (!areEqual(point, start)) {
-          map[point.y][point.x] = STATE.PATH;
+          safeAssign(point, board, STATE.PATH);
           if (point.parent === 0) break;
           point = queue[point.parent];
         }
         completed = true;
-        return completed;
+        return;
       }
 
-      if (!areEqual(point, start)) map[point.y][point.x] = STATE.CLOSED;
+      safeAssign(point, board, STATE.CLOSED);
       visited[point.y][point.x] = true;
 
       for (const direction of DIRECTIONS) {
@@ -134,38 +140,49 @@ const BFS = (board) => {
   };
 };
 
-const AStar = (board) => {
+const informedSearch = (board, heuristic) => {
   const { map, start, end } = board;
+
   const openList = [];
   const closedList = [];
   const findNeighbors = initNeighbors(board);
-  const heuristic = manhattanDistance(board.end);
+
   let completed = false;
 
-  openList.push({ ...start, f: heuristic(start), g: 0 });
+  openList.push({
+    ...start,
+    g: 0,
+    f: heuristic(start),
+  });
 
   return {
     next: function () {
       if (isPointNotSet(start) || isPointNotSet(end) || completed) return;
 
-      if (openList.length <= 0) return;
+      if (openList.length === 0) return;
+
       openList.sort((a, b) => a.f - b.f);
-      let current = openList.shift();
+
+      const current = openList.shift();
+      const currentIdx = closedList.length;
 
       closedList.push(current);
-      if (!areEqual(current, start)) map[current.y][current.x] = STATE.CLOSED;
+
+      safeAssign(current, board, STATE.CLOSED);
 
       if (areEqual(current, end)) {
-        while (!areEqual(current, start)) {
-          map[current.y][current.x] = STATE.PATH;
-          current = closedList[current.parent];
+        let point = current;
+
+        while (!areEqual(point, start)) {
+          safeAssign(point, board, STATE.PATH);
+          point = closedList[point.parent];
         }
+
         completed = true;
-        return completed;
+        return;
       }
 
-      const currIdx = closedList.findIndex((x) => areEqual(x, current));
-      const neighbors = findNeighbors(current, currIdx, current.g);
+      const neighbors = findNeighbors(current, currentIdx, current.g);
 
       for (const neighbor of neighbors) {
         if (
@@ -176,30 +193,31 @@ const AStar = (board) => {
 
         neighbor.f = neighbor.g + heuristic(neighbor);
 
-        if (!isPresent(openList, neighbor)) {
+        const existing = openList.find((point) => areEqual(point, neighbor));
+
+        if (!existing) {
           openList.push(neighbor);
-          map[neighbor.y][neighbor.x] = STATE.OPEN;
+          safeAssign(neighbor, board, STATE.OPEN);
           continue;
         }
 
-        if (isPresent(openList, neighbor)) {
-          const itemIdx = openList.findIndex(
-            (x) => x.y === neighbor.y && x.x === neighbor.x,
-          );
-
-          if (neighbor.g < openList[itemIdx].g) {
-            openList[itemIdx].g = neighbor.g;
-            openList[itemIdx].f = neighbor.f;
-            openList[itemIdx].parent = neighbor.parent;
-          }
+        if (neighbor.g < existing.g) {
+          existing.g = neighbor.g;
+          existing.f = neighbor.f;
+          existing.parent = neighbor.parent;
         }
       }
     },
   };
 };
 
+const AStar = (board) => {
+  const heuristic = manhattanDistance(board.end);
+  return informedSearch(board, heuristic);
+};
+
 const Dijkstras = (board) => {
-  return shortestPath(board, () => 0);
+  return informedSearch(board, () => 0);
 };
 
 module.exports = {

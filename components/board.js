@@ -3,6 +3,7 @@ const {
   createMap,
   reassignEndpoints,
   initializeBoundsCheck,
+  clearBoardExceptEndpoints,
 } = require("../core/utils");
 const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { initializeLegends } = require("./legends");
@@ -81,6 +82,7 @@ const handleButtonClick = (board) => {
 
   select(selectedButton);
   if (selectedButton.type === BUTTON_TYPES.ALGORITHMS) {
+    clearBoardExceptEndpoints(board.map);
     board.algorithm = PATHFINDING_ALGORITHMS[selectedButton.text](board);
   }
 };
@@ -115,8 +117,7 @@ const draw = function (board) {
 };
 
 const update = function (board) {
-  const completed = board.algorithm?.next();
-  if (completed) reassignEndpoints(board.map, board.start, board.end);
+  board.algorithm?.next();
 
   if (!r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) return;
   handleButtonClick(board);
