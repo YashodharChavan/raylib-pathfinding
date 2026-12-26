@@ -28,29 +28,60 @@ const initNeighbors = (board) => {
     };
 };
 
-const DFS = (board, point = board.start, visited = createMap(board, false)) => {
+// const DFS = (board, point = board.start, visited = createMap(board, false)) => {
+//     const { map, start, end } = board;
+
+//     if (isPointNotSet(start) || isPointNotSet(end)) return;
+//     if (board.isOutOfBounds(point)) return false;
+//     if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
+//         return false;
+//     if (areEqual(point, end)) return true;
+
+//     map[point.y][point.x] = STATE.PATH;
+//     visited[point.y][point.x] = true;
+
+//     for (const direction of DIRECTIONS) {
+//         const nextPoint = {
+//             x: point.x + direction.x,
+//             y: point.y + direction.y,
+//         };
+
+//         const next = DFS(board, nextPoint, visited);
+//         if (next) return true;
+//     }
+//     map[point.y][point.x] = STATE.EMPTY;
+//     return false;
+// };
+
+const DFS = (board) => {
     const { map, start, end } = board;
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
-    if (board.isOutOfBounds(point)) return false;
-    if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
-        return false;
-    if (areEqual(point, end)) return true;
+    const stack = [start];
+    const visited = createMap(board, false);
 
-    map[point.y][point.x] = STATE.PATH;
-    visited[point.y][point.x] = true;
+    while (stack.length > 0) {
+        const point = stack.pop();
 
-    for (const direction of DIRECTIONS) {
-        const nextPoint = {
-            x: point.x + direction.x,
-            y: point.y + direction.y,
-        };
+        if (board.isOutOfBounds(point)) continue;
+        if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
+            continue;
+        // for now returning true. Ideally I need to trace back to parent.
+        // I am not sure about it
+        if (areEqual(point, end)) return true;
 
-        const next = DFS(board, nextPoint, visited);
-        if (next) return true;
+        map[point.y][point.x] = STATE.PATH;
+        visited[point.y][point.x] = true;
+
+        for (const direction of DIRECTIONS) {
+            const nextPoint = {
+                x: point.x + direction.x,
+                y: point.y + direction.y,
+            };
+
+            stack.push(nextPoint);
+        }
     }
-    map[point.y][point.x] = STATE.EMPTY;
-    return false;
 };
 
 const BFS = (board, visited = createMap(board, false)) => {
