@@ -57,41 +57,55 @@ const DFS = (board) => {
     const { map, start, end } = board;
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
-    const stack = [start];
+    const stack = [
+        {
+            point: start,
+            directionIdx: 0,
+        },
+    ];
     const visited = createMap(board, false);
     visited[start.y][start.x] = true;
 
     while (stack.length > 0) {
-        let point = stack.pop();
+        const current = stack[stack.length - 1];
+        const { point } = current;
 
         if (!point || board.isOutOfBounds(point)) continue;
 
         if (areEqual(point, end)) {
-            while (!areEqual(point, start)) {
-                map[point.y][point.x] = STATE.PATH;
-                point = point.parent;
+            for (const frame of stack) {
+                map[frame.point.y][frame.point.x] = STATE.PATH;
             }
+
             return true;
         }
 
-        map[point.y][point.x] = STATE.CLOSED;
-
-        for (const direction of DIRECTIONS) {
-            const nextPoint = {
-                x: point.x + direction.x,
-                y: point.y + direction.y,
-                parent: point,
-            };
-
-            if (
-                !board.isOutOfBounds(nextPoint) &&
-                !visited[nextPoint.y][nextPoint.x] &&
-                map[nextPoint.y][nextPoint.x] !== STATE.WALL
-            ) {
-                visited[nextPoint.y][nextPoint.x] = true;
-                stack.push(nextPoint);
-            }
+        if (current.directionIdx >= DIRECTIONS.length) {
+            stack.pop();
+            continue;
         }
+
+        const direction = DIRECTIONS[current.directionIdx++];
+
+        const nextPoint = {
+            x: point.x + direction.x,
+            y: point.y + direction.y,
+        };
+
+        if (
+            board.isOutOfBounds(nextPoint) ||
+            visited[nextPoint.y][nextPoint.x] ||
+            map[nextPoint.y][nextPoint.x] === STATE.WALL
+        ) {
+            continue;
+        }
+        visited[nextPoint.y][nextPoint.x] = true;
+        map[nextPoint.y][nextPoint.x] = STATE.CLOSED;
+
+        stack.push({
+            point: nextPoint,
+            directionIdx: 0,
+        });
     }
 };
 
