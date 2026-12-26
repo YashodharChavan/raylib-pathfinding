@@ -107,12 +107,10 @@ const BFS = (board) => {
     next: function () {
       if (isPointNotSet(start) || isPointNotSet(end) || completed) return;
 
-      if (queue.length <= 0) return;
+      if (queueIdx >= queue.length) return;
       let point = queue[queueIdx++];
 
       if (board.isOutOfBounds(point)) return;
-      if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
-        return;
 
       if (areEqual(point, end)) {
         while (!areEqual(point, start)) {
@@ -134,7 +132,14 @@ const BFS = (board) => {
           parent: queueIdx - 1,
         };
 
-        queue.push(nextPoint);
+        if (
+          !board.isOutOfBounds(nextPoint) &&
+          !visited[nextPoint.y][nextPoint.x] &&
+          map[nextPoint.y][nextPoint.x] !== STATE.WALL
+        ) {
+          visited[nextPoint.y][nextPoint.x] = true;
+          queue.push(nextPoint);
+        }
       }
     },
   };

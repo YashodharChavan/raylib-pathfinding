@@ -3,11 +3,10 @@ const r = require("raylib");
 const { STATE, OPTIONS, BUTTON_TYPES, COLORS } = require("../core/constants");
 
 const {
-  clearBoardExceptWalls,
   areEqual,
-  reassignEndpoints,
   setEndpoint,
   resetLegendSelections,
+  clearAlgorithmState,
 } = require("../core/utils");
 
 const buttonManager = (board) => {
@@ -67,7 +66,7 @@ const createOptionsButton = (board, create, reset) => {
     },
     [OPTIONS.WALL]: function (x, y) {
       if (areEqual(start, { x, y }) || areEqual(end, { x, y })) return;
-      clearBoardExceptWalls(map);
+      clearAlgorithmState(map);
       map[y][x] = map[y][x] !== STATE.WALL ? STATE.WALL : STATE.EMPTY;
     },
     [OPTIONS.RESTART]: function () {
@@ -86,15 +85,9 @@ const createOptionsButton = (board, create, reset) => {
   });
 };
 
-const createAlgorithmsButton = (board, create, algorithms) => {
-  const { map, start, end } = board;
-
-  Object.entries(algorithms).forEach(([name, algorithm], col) => {
-    create(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {
-      clearBoardExceptWalls(map);
-      algorithm(board);
-      reassignEndpoints(map, start, end);
-    });
+const createAlgorithmsButton = (create, algorithms) => {
+  Object.entries(algorithms).forEach(([name, _], col) => {
+    create(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {});
   });
 };
 
@@ -103,7 +96,7 @@ const initializeBoardButtons = (board, algorithms) => {
     buttonManager(board);
 
   createOptionsButton(board, create, reset);
-  createAlgorithmsButton(board, create, algorithms);
+  createAlgorithmsButton(create, algorithms);
   return { buttons, select, getSelected, isSelected };
 };
 

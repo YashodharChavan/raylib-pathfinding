@@ -1,9 +1,8 @@
 const r = require("raylib");
 const {
   createMap,
-  reassignEndpoints,
   initializeBoundsCheck,
-  clearBoardExceptEndpoints,
+  clearAlgorithmState,
 } = require("../core/utils");
 const { initializeBoardButtons, drawButtons } = require("./buttons");
 const { initializeLegends } = require("./legends");
@@ -82,13 +81,13 @@ const handleButtonClick = (board) => {
 
   select(selectedButton);
   if (selectedButton.type === BUTTON_TYPES.ALGORITHMS) {
-    clearBoardExceptEndpoints(board.map);
+    clearAlgorithmState(board.map);
     board.algorithm = PATHFINDING_ALGORITHMS[selectedButton.text](board);
   }
 };
 
 const handleMapClick = (board) => {
-  const { cellSize, padding, start, end, map, buttonManager } = board;
+  const { cellSize, padding, buttonManager } = board;
   const { getSelected } = buttonManager;
 
   const mouseX = r.GetMouseX();
@@ -101,8 +100,6 @@ const handleMapClick = (board) => {
   if (board.isOutOfBounds({ x, y })) return;
 
   getSelected(BUTTON_TYPES.OPTIONS)?.action(x, y);
-
-  reassignEndpoints(map, start, end);
 };
 
 const draw = function (board) {

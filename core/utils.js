@@ -27,43 +27,36 @@ const initializeBoundsCheck = ({ width, height }) => {
     return point.x < 0 || point.x >= width || point.y < 0 || point.y >= height;
   };
 };
-const clearBoardExcept = (map, ...state) => {
+
+const clearAlgorithmState = (map) => {
+  const preserve = [STATE.START, STATE.END, STATE.WALL];
+
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
-      if (state.includes(map[y][x])) continue;
+      if (preserve.includes(map[y][x])) continue;
       map[y][x] = STATE.EMPTY;
     }
   }
-};
-
-const clearBoardExceptWalls = (map) => {
-  clearBoardExcept(map, STATE.WALL);
-};
-
-const clearBoardExceptEndpoints = (map) => {
-  clearBoardExcept(map, STATE.START, STATE.END);
 };
 
 const isPresent = (list, neighbor) => {
   return list.some((item) => item.x === neighbor.x && item.y === neighbor.y);
 };
 
-const reassignEndpoints = (map, start, end) => {
-  if (isPointNotSet(start) || isPointNotSet(end)) return;
-  map[start.y][start.x] = STATE.START;
-  map[end.y][end.x] = STATE.END;
-};
-
 const setEndpoint = (map, x, y, pointA, pointB, assign) => {
   if (map[y][x] === STATE.WALL || areEqual({ x, y }, pointB)) return;
-  clearBoardExceptWalls(map);
+  clearAlgorithmState(map);
+
+  if (pointA.isSet) {
+    map[pointA.y][pointA.x] = STATE.EMPTY;
+  }
 
   Object.assign(pointA, { x, y, isSet: true });
   map[y][x] = assign;
 };
 
 const resetLegendSelections = () => {
-  Object.entries(LEGEND_SELECTIONS).forEach(([key, value]) => {
+  Object.entries(LEGEND_SELECTIONS).forEach(([key, _]) => {
     LEGEND_SELECTIONS[key] = false;
   });
 };
@@ -74,10 +67,8 @@ module.exports = {
   calcScreenDimensions,
   isPointNotSet,
   initializeBoundsCheck,
-  clearBoardExceptWalls,
   isPresent,
-  reassignEndpoints,
   setEndpoint,
   resetLegendSelections,
-  clearBoardExceptEndpoints,
+  clearAlgorithmState,
 };
