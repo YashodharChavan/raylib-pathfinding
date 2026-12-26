@@ -58,25 +58,32 @@ const DFS = (board) => {
 
     if (isPointNotSet(start) || isPointNotSet(end)) return;
     const stack = [start];
+    let stackIdx = 0;
     const visited = createMap(board, false);
 
-    while (stack.length > 0) {
-        const point = stack.pop();
+    while (stack.length >= stackIdx) {
+        let point = stack[stackIdx++];
 
-        if (board.isOutOfBounds(point)) continue;
+        if (!point || board.isOutOfBounds(point)) continue;
         if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
             continue;
-        // for now returning true. Ideally I need to trace back to parent.
-        // I am not sure about it
-        if (areEqual(point, end)) return true;
 
-        map[point.y][point.x] = STATE.PATH;
+        if (areEqual(point, end)) {
+            while (!areEqual(point, start)) {
+                map[point.y][point.x] = STATE.PATH;
+                point = stack[point.parent];
+            }
+            return true;
+        }
+
+        map[point.y][point.x] = STATE.CLOSED;
         visited[point.y][point.x] = true;
 
         for (const direction of DIRECTIONS) {
             const nextPoint = {
                 x: point.x + direction.x,
                 y: point.y + direction.y,
+                parent: stackIdx - 1,
             };
 
             stack.push(nextPoint);
