@@ -38,10 +38,10 @@ const DFS = (board) => {
     },
   ];
   const visited = createMap(board, false);
-
+  let completed = false;
   return {
     next: function () {
-      if (isPointNotSet(start) || isPointNotSet(end)) return;
+      if (isPointNotSet(start) || isPointNotSet(end) || completed) return;
 
       if (stack.length <= 0) return;
       const current = stack[stack.length - 1];
@@ -53,8 +53,8 @@ const DFS = (board) => {
         for (const frame of stack) {
           map[frame.point.y][frame.point.x] = STATE.PATH;
         }
-
-        return true;
+        completed = true;
+        return completed;
       }
 
       if (current.directionIdx >= DIRECTIONS.length) {
@@ -89,42 +89,49 @@ const DFS = (board) => {
   };
 };
 
-const BFS = (board, visited = createMap(board, false)) => {
+const BFS = (board) => {
   const { map, start, end } = board;
 
-  if (isPointNotSet(start) || isPointNotSet(end)) return;
   const queue = [start];
   let queueIdx = 0;
+  const visited = createMap(board, false);
+  let completed = false;
 
-  while (queue.length > 0) {
-    let point = queue[queueIdx++];
-    if (!point) break;
-    if (board.isOutOfBounds(point)) continue;
-    if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
-      continue;
+  return {
+    next: function () {
+      if (isPointNotSet(start) || isPointNotSet(end) || completed) return;
 
-    if (areEqual(point, end)) {
-      while (!areEqual(point, start)) {
-        map[point.y][point.x] = STATE.PATH;
-        if (point.parent === 0) break;
-        point = queue[point.parent];
+      if (queue.length <= 0) return;
+      let point = queue[queueIdx++];
+
+      if (board.isOutOfBounds(point)) return;
+      if (visited[point.y][point.x] || map[point.y][point.x] === STATE.WALL)
+        return;
+
+      if (areEqual(point, end)) {
+        while (!areEqual(point, start)) {
+          map[point.y][point.x] = STATE.PATH;
+          if (point.parent === 0) break;
+          point = queue[point.parent];
+        }
+        completed = true;
+        return completed;
       }
 
-      return;
-    }
-    map[point.y][point.x] = STATE.CLOSED;
+      if (!areEqual(point, start)) map[point.y][point.x] = STATE.CLOSED;
+      visited[point.y][point.x] = true;
 
-    visited[point.y][point.x] = true;
-    for (const direction of DIRECTIONS) {
-      const nextPoint = {
-        x: point.x + direction.x,
-        y: point.y + direction.y,
-        parent: queueIdx - 1,
-      };
+      for (const direction of DIRECTIONS) {
+        const nextPoint = {
+          x: point.x + direction.x,
+          y: point.y + direction.y,
+          parent: queueIdx - 1,
+        };
 
-      queue.push(nextPoint);
-    }
-  }
+        queue.push(nextPoint);
+      }
+    },
+  };
 };
 
 const shortestPath = (board, heuristic) => {
