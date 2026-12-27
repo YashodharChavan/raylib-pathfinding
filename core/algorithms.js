@@ -37,7 +37,6 @@ const initNeighbors = (board) => {
 
 const DFS = (board) => {
   const { map, start, end } = board;
-
   const stack = [
     {
       point: start,
@@ -46,6 +45,7 @@ const DFS = (board) => {
   ];
   const visited = createMap(board, false);
   let completed = false;
+
   return {
     next: function () {
       if (isPointNotSet(start) || isPointNotSet(end) || completed) return;
@@ -54,7 +54,7 @@ const DFS = (board) => {
       const current = stack[stack.length - 1];
       const { point } = current;
 
-      if (!point || board.isOutOfBounds(point)) return;
+      if (board.isOutOfBounds(point)) return;
 
       if (areEqual(point, end)) {
         for (const frame of stack) {

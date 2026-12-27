@@ -1,7 +1,6 @@
 const r = require("raylib");
 
 const { STATE, OPTIONS, BUTTON_TYPES, COLORS } = require("../core/constants");
-
 const {
   areEqual,
   setEndpoint,
@@ -22,9 +21,10 @@ const buttonManager = (board) => {
     [BUTTON_TYPES.OPTIONS]: null,
     [BUTTON_TYPES.ALGORITHMS]: null,
   };
+  
   return {
     buttons,
-    create: function (name, type, row, col, action) {
+    create: function (name, type, row, col, action = () => {}) {
       buttons[name] = {
         x: baseX + col * (buttonWidth + padding),
         y: baseY + row * (buttonHeight + padding),
@@ -87,7 +87,7 @@ const createOptionsButton = (board, create, reset) => {
 
 const createAlgorithmsButton = (create, algorithms) => {
   Object.entries(algorithms).forEach(([name, _], col) => {
-    create(name, BUTTON_TYPES.ALGORITHMS, 1, col, () => {});
+    create(name, BUTTON_TYPES.ALGORITHMS, 1, col);
   });
 };
 
